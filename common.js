@@ -1022,8 +1022,8 @@ if($('mapList')){
  header.insertBefore(btn,header.firstChild);
  var brand=document.createElement('div');brand.className='sb-brand';
  brand.innerHTML='<b>🏕️ Camp&SWT Leader</b><span class="sb-sub">J-1 Camp Counselor + SWT<br>纯公益 · 免费</span>';
- document.body.appendChild(brand);
- var ov=document.createElement('div');ov.id='sbOverlay';document.body.appendChild(ov);
+ header.appendChild(brand);
+ var ov=document.createElement('div');ov.id='sbOverlay';header.appendChild(ov);
  var foot=document.createElement('div');foot.className='sb-foot';
  foot.innerHTML='纯公益免费<br>不冒充 sponsor，不承诺下签<br>Camp Counselor + SWT DIY';
  header.appendChild(foot);

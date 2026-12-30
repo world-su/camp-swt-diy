@@ -9,7 +9,24 @@ header{position:sticky;top:0;background:#fff8ecf2;backdrop-filter:blur(8px);bord
 nav{display:flex;gap:8px;flex-wrap:wrap}nav button,.btn{border:2px solid #17301f;background:#fff;border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer}
 nav button.on{background:#14532d;color:#fff}.btn.primary{background:#14532d;color:#fff}.btn.yellow{background:#f7b500}
 main{max-width:1120px;margin:0 auto;padding:24px 18px 70px}.page{display:none}.page.on{display:block}
-.hero{background:linear-gradient(160deg,#14532d,#7fa98c);color:#fff;border:2px solid #17301f;border-radius:26px;padding:44px 34px}
+.hero{position:relative;overflow:hidden;background:#14532d;color:#fff;border:2px solid #17301f;border-radius:26px;padding:56px 34px 64px;min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.hero .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+.hero .slide.on{opacity:1}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,35,20,.82) 30%,rgba(10,35,20,.45) 65%,rgba(10,35,20,.25))}
+.hero .hero-in{position:relative;z-index:2;max-width:640px;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hero .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid #fff9;background:#0007;color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.hero .arrow:hover{background:#000a}.hero .prev{left:14px}.hero .next{right:14px}
+.hero .dots{position:absolute;bottom:16px;left:0;right:0;z-index:3;display:flex;gap:8px;justify-content:center}
+.hero .dots button{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;cursor:pointer;padding:0}
+.hero .dots button.on{background:#f7b500;border-color:#f7b500}
+.empty{grid-column:1/-1;text-align:center;padding:36px 18px;background:#fff;border:2px dashed #17301f;border-radius:20px}
+.muted{color:#5b6b5f}.fee{font-size:20px;font-weight:900;color:#14532d}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions .btn{text-decoration:none;color:#17301f;display:inline-block}.actions .btn.primary{color:#fff}
+button[disabled]{opacity:.55;cursor:wait}
+.field-err{border-color:#b91c1c!important;background:#fef2f2}
+#toTop{position:fixed;right:18px;bottom:18px;z-index:8;width:46px;height:46px;border-radius:50%;border:2px solid #17301f;background:#f7b500;font-size:20px;cursor:pointer;display:none;box-shadow:0 4px 14px #0003}
+.app-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.app-row select{width:auto;margin:0}
+.status-chip{font-weight:800}
 .hero h1{font-size:46px;margin:0 0 10px;line-height:1.15}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0}
 .card{background:#fff;border:2px solid #17301f;border-radius:20px;padding:18px}.card h3{margin:4px 0 8px}
 .badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;border:1.5px solid #17301f}
@@ -21,7 +38,10 @@ dialog{border:2px solid #17301f;border-radius:22px;max-width:430px;width:92vw;pa
 pre{white-space:pre-wrap;background:#fff8ec;border:1.5px dashed #17301f;border-radius:14px;padding:12px;font-size:13px}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left;font-size:14px}
 footer{text-align:center;color:#555;padding:26px;font-size:13px}
-@media(max-width:600px){.hero h1{font-size:32px}header{padding:10px}}
+@media(max-width:600px){.hero{min-height:300px;padding:38px 20px 58px}.hero-in{padding:0 30px}.hero-in p{font-size:14px;line-height:1.6}.hero h1{font-size:32px}.hero .arrow{width:36px;height:36px}.hero .prev{left:8px}.hero .next{right:8px}
+header{padding:10px 12px;gap:8px}.logo{font-size:19px}nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}nav button{white-space:nowrap;padding:6px 12px}
+main{padding:16px 12px 60px}.grid{gap:10px}.card{padding:14px;border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.hero .slide{transition:none}}
 </style></head><body>
 <header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span>
 <nav id="nav">
@@ -31,8 +51,18 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <span style="flex:1"></span><span id="who"></span><button class="btn yellow" id="authBtn">登录 / 注册</button></header>
 <main>
 <section class="page on" id="page-home">
-<div class="hero"><h1>自己找营地，<br>自己拿 Offer</h1><p>J-1 Camp Counselor + SWT DIY · 省掉中介匹配费 · 纯公益免费</p>
+<div class="hero" id="hero">
+<img class="slide on" src="images/hero1.jpg" alt="美国夏令营湖边小木屋与独木舟">
+<img class="slide" src="images/hero2.jpg" alt="营员夜晚围篝火" loading="lazy">
+<img class="slide" src="images/hero3.jpg" alt="Camp Counselor 带营员户外活动" loading="lazy">
+<img class="slide" src="images/hero4.jpg" alt="SWT 度假酒店泳池岗位" loading="lazy">
+<img class="slide" src="images/hero5.jpg" alt="SWT 游乐园过山车" loading="lazy">
+<div class="shade"></div>
+<div class="hero-in"><h1>自己找营地，<br>自己拿 Offer</h1><p>J-1 Camp Counselor + SWT DIY · 省掉中介匹配费 · 纯公益免费</p>
 <button class="btn yellow" onclick="go('sponsors')">看哪些赞助商支持 DIY →</button></div>
+<button class="arrow prev" aria-label="上一张" onclick="heroGo(heroI-1,true)">‹</button>
+<button class="arrow next" aria-label="下一张" onclick="heroGo(heroI+1,true)">›</button>
+<div class="dots" id="heroDots"></div></div>
 <div class="grid"><div class="card"><h3>🏕️ Camp DIY</h3><p>18+ 带孩子教活动，包食宿常见，整夏收入常见 $2000+。</p></div>
 <div class="card"><h3>🧳 SWT DIY</h3><p>在读大学生，季节工 + 旅行，中国学生须入境前落实工作。</p></div></div>
 <div class="card"><h3>DIY 三步，别搞反顺序</h3><div class="grid">
@@ -44,7 +74,7 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <section class="page" id="page-find"><h2>找营地 / 岗位</h2>
 <div class="filters"><input id="q" placeholder="搜名字/州/技能"><select id="fKind"><option value="">全部类别</option><option value="camp">Camp Counselor</option><option value="swt">SWT 岗位</option></select>
 <select id="fState"><option value="">全部州</option></select><select id="fSkill"><option value="">全部技能</option></select></div>
-<p>选岗避坑：SWT 禁家政、需驾照、病人护理、纯佣金、夜班为主；先确认住宿和交通再签 offer。</p>
+<p id="campCount"></p><p>选岗避坑：SWT 禁家政、需驾照、病人护理、纯佣金、夜班为主；先确认住宿和交通再签 offer。</p>
 <div class="grid" id="campList"></div></section>
 <section class="page" id="page-sponsors"><h2>赞助商目录 · DIY 分类</h2>
 <div class="filters"><select id="sKind"><option value="">Camp + SWT</option><option value="camp">Camp</option><option value="swt">SWT</option></select>
@@ -60,7 +90,7 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <select id="aKind"><option value="camp">Camp</option><option value="swt">SWT</option><option value="sponsor">赞助商</option></select>
 <select id="aStatus"><option>想投</option><option>已投递</option><option>面试中</option><option>拿到Offer</option><option>已拒/放弃</option></select>
 <input id="aDeadline" type="date"></div><input id="aNote" placeholder="备注">
-<button class="btn primary" onclick="addApp()">新增申请</button></div><div id="appList"></div></section>
+<button class="btn primary" onclick="addApp(event)">新增申请</button></div><div id="appList"></div></section>
 <section class="page" id="page-tools"><h2>工具箱</h2><div class="grid">
 <div class="card"><h3>费用计算器（USD）</h3>
 <label>Sponsor 费</label><input id="cSponsor" type="number" value="685">
@@ -78,19 +108,22 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <section class="page" id="page-admin"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
 <div class="card"><h3>改赞助商分类 / 营地数据</h3><p>粘贴 JSON 数组保存到后端，保存后全站生效。</p>
 <select id="adminKey"><option value="sponsors">sponsors</option><option value="camps">camps</option><option value="changelog">changelog</option></select>
-<textarea id="adminJson" rows="8"></textarea><button class="btn primary" onclick="adminSave()">保存</button><p class="msg" id="adminMsg"></p></div></section>
+<textarea id="adminJson" rows="8"></textarea><button class="btn primary" onclick="adminSave(event)">保存</button><p class="msg" id="adminMsg"></p></div></section>
 </main>
-<footer>Camp SWT DIY · 纯公益免费 · 不冒充 sponsor，不承诺下签 · 数据以 sponsor / 营地官网为准</footer>
+<footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
+<p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>
+<p>本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。</p></footer>
+<button id="toTop" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <dialog id="authDlg"><h3>登录 / 注册</h3><p>本站独立账号，用户名或邮箱登录，注册用邮箱验证码。</p>
 <div class="tabs"><button class="btn primary" data-tab="login">登录</button><button class="btn" data-tab="register">注册</button><button class="btn" data-tab="forgot">找回密码</button></div>
 <div id="tab-login"><input id="lAccount" placeholder="用户名 / 邮箱"><input id="lPw" type="password" placeholder="密码">
-<button class="btn primary" style="width:100%" onclick="doLogin()">登录</button></div>
+<button class="btn primary" style="width:100%" onclick="doLogin(event)">登录</button></div>
 <div id="tab-register" style="display:none"><input id="rUser" placeholder="用户名"><input id="rEmail" placeholder="邮箱">
-<div style="display:flex;gap:8px"><input id="rCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('register')">发码</button></div>
-<input id="rPw" type="password" placeholder="设密码（至少6位）"><button class="btn primary" style="width:100%" onclick="doRegister()">注册</button></div>
+<div style="display:flex;gap:8px"><input id="rCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('register',event)">发码</button></div>
+<input id="rPw" type="password" placeholder="设密码（至少6位）"><button class="btn primary" style="width:100%" onclick="doRegister(event)">注册</button></div>
 <div id="tab-forgot" style="display:none"><input id="fEmail" placeholder="注册邮箱">
-<div style="display:flex;gap:8px"><input id="fCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('forgot')">发码</button></div>
-<input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot()">重置密码</button></div>
+<div style="display:flex;gap:8px"><input id="fCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('forgot',event)">发码</button></div>
+<input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot(event)">重置密码</button></div>
 <p class="msg" id="authMsg"></p><button class="btn" onclick="document.getElementById('authDlg').close()">关闭</button></dialog>
 <script>
 /* 后端双地址：主域名国内可达，workers.dev 备用；网络失败才切换，HTTP 响应不重试 */
@@ -120,21 +153,41 @@ let CAMPS=[
 {name:'SWT 示例 · 游乐园运营',kind:'swt',state:'Ohio',skills:['零售','英语'],pay:'时薪面议',sample:true,note:'示例岗位类型'},
 {name:'SWT 示例 · 营地 Support Staff',kind:'swt',state:'Virginia',skills:['厨房','维护'],pay:'包食宿常见',sample:true,note:'示例：support 走 SWT，须在读大学生'}
 ];
+let heroI=0,heroTimer=null;
+const heroSlides=[...document.querySelectorAll('#hero .slide')];
+heroSlides.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','第'+(i+1)+'张');b.onclick=()=>heroGo(i,true);$('heroDots').appendChild(b);});
+function heroGo(i,manual){
+ heroI=(i+heroSlides.length)%heroSlides.length;
+ heroSlides.forEach((el,j)=>el.classList.toggle('on',j===heroI));
+ [...$('heroDots').children].forEach((el,j)=>el.classList.toggle('on',j===heroI));
+ if(manual)heroAuto();
+}
+function heroAuto(){clearInterval(heroTimer);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ heroTimer=setInterval(()=>{if(!document.hidden)heroGo(heroI+1);},4000);}
+heroGo(0);heroAuto();
+addEventListener('scroll',()=>{$('toTop').style.display=scrollY>500?'block':'none';},{passive:true});
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='page-'+p));
-document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.p===p);if(b.dataset.p===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);
+window.scrollTo({top:0});
 if(p==='admin')loadAdmin(); if(p==='apps')loadApps();}
+addEventListener('hashchange',()=>{const p=location.hash.slice(1);if($('page-'+p))go(p);});
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
 
 function renderCamps(){
  const q=$('q').value.toLowerCase(),k=$('fKind').value,st=$('fState').value,sk=$('fSkill').value;
  const list=CAMPS.filter(c=>(!k||c.kind===k)&&(!st||c.state===st)&&(!sk||c.skills.includes(sk))&&(!q||(c.name+c.state+c.skills.join()).toLowerCase().includes(q)));
+ $('campCount').textContent='当前显示 '+list.length+' 条（共 '+CAMPS.length+' 条，示例数据已标注）';
  $('campList').innerHTML=list.length?list.map(c=>`<div class="card"><span class="badge ${c.sample?'sample':'diy'}">${c.sample?'示例':'✅ 已核实'}</span>
  <span class="badge">${c.kind==='camp'?'Camp Counselor':'SWT'}</span><h3>${esc(c.name)}</h3>
  <p>${esc(c.state)} · ${c.skills.map(esc).join(' / ')}<br>${esc(c.pay)}<br>${esc(c.note||'')}</p>
  <button class="btn" onclick="contactCamp('${esc(c.name)}')">一键联系模板</button>
- <button class="btn" onclick="quickAdd('${esc(c.name)}','${c.kind}')">加入申请</button><div id="tpl-${esc(c.name)}"></div></div>`).join(''):'<p>没找到，换个筛选试试。</p>';
+ <button class="btn" onclick="quickAdd('${esc(c.name)}','${c.kind}')">加入申请</button><div id="tpl-${esc(c.name)}"></div></div>`).join(''):'<div class="empty"><h3>没找到符合的营地/岗位</h3><p class="muted">换个州或技能试试，或者清除筛选看全部。</p><button class="btn primary" onclick="clearCampFilters()">清除筛选</button></div>';
 }
+function clearCampFilters(){$('q').value='';$('fKind').value='';$('fState').value='';$('fSkill').value='';renderCamps();}
+function clearSponsorFilters(){$('sKind').value='';$('sDiy').value='';renderSponsors();}
 function mailTpl(name,kind){
  return `Subject: J-1 ${kind==='sponsor'?'Self-Placement Sponsorship':'Summer Staff'} Application — [Your Name]\n\nHello,\n\nI am [Your Name] from China, applying for the J-1 ${kind==='camp'?'Camp Counselor':kind==='swt'?'Summer Work Travel':'program'} for summer 2027.\n${kind==='sponsor'?'I have secured / am securing my own placement and would like to ask about your self-placement sponsorship, fees, and next steps.':'I would love to join your team. My skills include [skills], and I have experience working with [children/guests].'}\n\nI am available from [start date] to [end date]. My resume and introduction video are attached.\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n[Your Name]`;
 }
@@ -149,13 +202,14 @@ function renderSponsors(){
  const k=$('sKind').value,d=$('sDiy').value;
  const list=SPONSORS.filter(s=>(!k||s.kind===k)&&(!d||s.diy===d));
  $('sponsorCount').textContent=`共 ${SPONSORS.length} 家，其中 ${SPONSORS.filter(s=>s.diy==='diy').length} 家官网明示支持 DIY。当前显示 ${list.length} 家。`;
- $('sponsorList').innerHTML=list.map((s,i)=>`<div class="card">
+ $('sponsorList').innerHTML=list.length?list.map((s,i)=>`<div class="card">
  <span class="badge ${s.diy}">${s.diy==='diy'?'✅ 支持 DIY':s.diy==='full'?'只做全包':'待核实'}</span>
  <span class="badge">${s.kind==='camp'?'Camp':'SWT'}</span><h3>${esc(s.name)}</h3>
- <p>费用：${esc(s.fee)}<br>${esc(s.note)}</p>
- <a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">官网申请</a>
+ <div class="fee">${esc(s.fee)}</div><p class="muted">${esc(s.note)}</p>
+ <div class="actions"><a class="btn primary" href="${esc(s.url)}" target="_blank" rel="noopener">官网申请 ↗</a>
  <button class="btn" onclick="showTpl('stpl-${i}','${esc(s.name)}','sponsor')">一键联系</button>
- <button class="btn" onclick="quickAdd('${esc(s.name)}','sponsor')">加入申请</button><div id="stpl-${i}"></div></div>`).join('');
+ <button class="btn" onclick="quickAdd('${esc(s.name)}','sponsor')">加入申请</button></div><div id="stpl-${i}"></div></div>`).join('')
+ :'<div class="empty"><h3>这个组合下没有赞助商</h3><p class="muted">清除筛选看全部 '+SPONSORS.length+' 家。</p><button class="btn primary" onclick="clearSponsorFilters()">清除筛选</button></div>';
 }
 ['q','fKind','fState','fSkill'].forEach(id=>$(id).addEventListener('input',renderCamps));
 ['sKind','sDiy'].forEach(id=>$(id).addEventListener('input',renderSponsors));
@@ -172,6 +226,10 @@ function doMatch(){
  localStorage.setItem('camp_match',JSON.stringify({kind,skills,eng:$('mEng').value}));
 }
 
+function busy(btn,text){if(!btn)return()=>{};const old=btn.textContent;btn.disabled=true;btn.textContent=text||'处理中…';
+ return()=>{btn.disabled=false;btn.textContent=old;};}
+function markErr(id,bad){$(id).classList.toggle('field-err',!!bad);if(bad)$(id).focus();return !bad;}
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 async function api(path,opts={}){
  const bases=[preferredApiBase,...API_BASES.filter(b=>b!==preferredApiBase)];
  let r=null;
@@ -199,29 +257,63 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('primary',x===b));
  ['login','register','forgot'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'':'none');});
 function authOk(d){token=d.token;me=d.user;localStorage.setItem('camp_token',token);localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();$('authDlg').close();alert('欢迎，'+me.username);}
-async function doLogin(){try{authOk(await api('/api/login',{method:'POST',body:{account:$('lAccount').value,password:$('lPw').value}}));}catch(e){$('authMsg').textContent=e.message;}}
-async function sendCode(purpose){
- const email=purpose==='register'?$('rEmail').value:$('fEmail').value;
- try{await api(purpose==='register'?'/api/register/code':'/api/forgot',{method:'POST',body:{email}});$('authMsg').textContent='验证码已发送，查邮箱。';}
- catch(e){$('authMsg').textContent=e.message;}
+async function doLogin(ev){
+ if(!markErr('lAccount',!$('lAccount').value.trim())){$('authMsg').textContent='先填用户名或邮箱。';return;}
+ if(!markErr('lPw',!$('lPw').value)){$('authMsg').textContent='先填密码。';return;}
+ const done=busy(ev&&ev.target,'登录中…');
+ try{authOk(await api('/api/login',{method:'POST',body:{account:$('lAccount').value.trim(),password:$('lPw').value}}));}
+ catch(e){$('authMsg').textContent=e.message;}finally{done();}}
+async function sendCode(purpose,ev){
+ const email=(purpose==='register'?$('rEmail').value:$('fEmail').value).trim();
+ if(!markErr(purpose==='register'?'rEmail':'fEmail',!EMAIL_RE.test(email))){$('authMsg').textContent='邮箱格式不对，检查一下。';return;}
+ const done=busy(ev&&ev.target,'发送中…');
+ try{await api(purpose==='register'?'/api/register/code':'/api/forgot',{method:'POST',body:{email}});
+  $('authMsg').textContent='验证码已发送，查邮箱（没收到看垃圾箱）。';
+  let n=60;const btn=ev&&ev.target;if(btn){btn.disabled=true;const t=setInterval(()=>{btn.textContent=(--n)+'s 后重发';if(n<=0){clearInterval(t);btn.disabled=false;btn.textContent='发码';}},1000);}}
+ catch(e){$('authMsg').textContent=e.message;}finally{if(!ev||!ev.target||ev.target.textContent==='发送中…')done();}
 }
-async function doRegister(){try{authOk(await api('/api/register',{method:'POST',body:{username:$('rUser').value,email:$('rEmail').value,code:$('rCode').value,password:$('rPw').value}}));}catch(e){$('authMsg').textContent=e.message;}}
-async function doForgot(){try{await api('/api/forgot/reset',{method:'POST',body:{email:$('fEmail').value,code:$('fCode').value,password:$('fPw').value}});$('authMsg').textContent='密码已重置，去登录。';}catch(e){$('authMsg').textContent=e.message;}}
+async function doRegister(ev){
+ if(!markErr('rUser',$('rUser').value.trim().length<3)){$('authMsg').textContent='用户名至少 3 个字符。';return;}
+ if(!markErr('rEmail',!EMAIL_RE.test($('rEmail').value.trim()))){$('authMsg').textContent='邮箱格式不对，检查一下。';return;}
+ if(!markErr('rPw',$('rPw').value.length<6)){$('authMsg').textContent='密码至少 6 位。';return;}
+ const done=busy(ev&&ev.target,'注册中…');
+ try{authOk(await api('/api/register',{method:'POST',body:{username:$('rUser').value.trim(),email:$('rEmail').value.trim(),code:$('rCode').value.trim(),password:$('rPw').value}}));}
+ catch(e){$('authMsg').textContent=e.message;}finally{done();}}
+async function doForgot(ev){
+ if(!markErr('fEmail',!EMAIL_RE.test($('fEmail').value.trim()))){$('authMsg').textContent='邮箱格式不对，检查一下。';return;}
+ if(!markErr('fCode',!$('fCode').value.trim())){$('authMsg').textContent='先填邮箱验证码。';return;}
+ if(!markErr('fPw',$('fPw').value.length<6)){$('authMsg').textContent='新密码至少 6 位。';return;}
+ const done=busy(ev&&ev.target,'重置中…');
+ try{await api('/api/forgot/reset',{method:'POST',body:{email:$('fEmail').value.trim(),code:$('fCode').value.trim(),password:$('fPw').value}});$('authMsg').textContent='密码已重置，去登录。';}
+ catch(e){$('authMsg').textContent=e.message;}finally{done();}}
 
 function localApps(){try{return JSON.parse(localStorage.getItem('camp_apps')||'[]')}catch(e){return[]}}
 async function loadApps(){
  let list;
  if(me){try{list=(await api('/api/applications')).applications;}catch(e){list=localApps();}}
  else list=localApps();
- $('appList').innerHTML=list.length?list.map(a=>`<div class="card"><b>${esc(a.title)}</b> · ${esc(a.kind)} · ${esc(a.status)} ${a.deadline?'· 截止 '+esc(a.deadline):''}<br>${esc(a.note||'')}
- <button class="btn" onclick="delApp(${a.id||0},'${esc(a.title)}')">删除</button></div>`).join(''):'<p>还没有申请，去找营地加一个。</p>';
+ window._apps=list;
+ $('appList').innerHTML=list.length?list.map((a,i)=>`<div class="card"><div class="app-row"><b>${esc(a.title)}</b>
+ <span class="badge">${esc(a.kind)}</span>${a.deadline?'<span class="muted">截止 '+esc(a.deadline)+'</span>':''}<span style="flex:1"></span>
+ <label class="muted">状态</label><select onchange="setAppStatus(${i},this.value)">${['想投','已投递','面试中','拿到Offer','已拒/放弃'].map(st=>`<option ${st===a.status?'selected':''}>${st}</option>`).join('')}</select>
+ <button class="btn" onclick="delApp(${a.id||0},'${esc(a.title)}')">删除</button></div>
+ ${a.note?'<p class="muted">'+esc(a.note)+'</p>':''}</div>`).join('')
+ :'<div class="empty"><h3>还没有申请</h3><p class="muted">去找营地/岗位或赞助商，点「加入申请」加第一条。</p><button class="btn primary" onclick="go(\'find\')">去找营地/岗位</button></div>';
 }
-async function addApp(){
+async function setAppStatus(i,status){
+ const a=(window._apps||[])[i];if(!a)return;a.status=status;
+ if(me&&a.id){try{await api('/api/applications',{method:'POST',body:a});}catch(e){alert(e.message);loadApps();}}
+ else{const l=localApps();const t=l.find(x=>x.id===a.id||x.title===a.title);if(t)t.status=status;localStorage.setItem('camp_apps',JSON.stringify(l));}
+}
+async function addApp(ev){
  const a={title:$('aTitle').value.trim(),kind:$('aKind').value,status:$('aStatus').value,note:$('aNote').value,deadline:$('aDeadline').value};
- if(!a.title)return alert('先填名字');
- if(me){try{await api('/api/applications',{method:'POST',body:a});}catch(e){return alert(e.message);}}
- else{const l=localApps();l.unshift({id:Date.now(),...a});localStorage.setItem('camp_apps',JSON.stringify(l));}
- $('aTitle').value='';loadApps();
+ if(!markErr('aTitle',!a.title))return alert('先填营地/岗位/赞助商名字');
+ const done=busy(ev&&ev.target,'保存中…');
+ try{
+  if(me)await api('/api/applications',{method:'POST',body:a});
+  else{const l=localApps();l.unshift({id:Date.now(),...a});localStorage.setItem('camp_apps',JSON.stringify(l));}
+  $('aTitle').value='';$('aNote').value='';loadApps();
+ }catch(e){alert(e.message);}finally{done();}
 }
 function quickAdd(title,kind){$('aTitle').value=title;$('aKind').value=kind==='sponsor'?'sponsor':kind;go('apps');}
 async function delApp(id,title){
@@ -248,16 +340,18 @@ async function loadAdmin(){
   $('adminJson').value=JSON.stringify($('adminKey').value==='sponsors'?SPONSORS:CAMPS,null,2);
  }catch(e){$('adminOut').textContent=e.message;}
 }
-async function adminSave(){
+async function adminSave(ev){
+ const done=busy(ev&&ev.target,'保存中…');
  try{const data=JSON.parse($('adminJson').value);
   await api('/api/admin/'+$('adminKey').value,{method:'POST',body:{data}});
   if($('adminKey').value==='sponsors'){SPONSORS=data;renderSponsors();}
   if($('adminKey').value==='camps'){CAMPS=data;fillFilters();renderCamps();}
   $('adminMsg').textContent='已保存。';
- }catch(e){$('adminMsg').textContent=e.message;}
+ }catch(e){$('adminMsg').textContent=e.message;}finally{done();}
 }
 (async()=>{
  fillFilters();renderCamps();renderSponsors();renderAuth();loadApps();
+ const hp=location.hash.slice(1);if(hp&&$('page-'+hp))go(hp);
  try{const d=await api('/api/data');
   if(Array.isArray(d.data.sponsors)&&d.data.sponsors.length){SPONSORS=d.data.sponsors;renderSponsors();}
   if(Array.isArray(d.data.camps)&&d.data.camps.length){CAMPS=d.data.camps;$('fState').innerHTML='<option value="">全部州</option>';$('fSkill').innerHTML='<option value="">全部技能</option>';fillFilters();renderCamps();}

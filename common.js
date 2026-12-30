@@ -357,3 +357,5 @@ document.addEventListener('click',async e=>{
  const on=nav.querySelector('a.on');if(on&&on.offsetLeft+on.offsetWidth>nav.clientWidth)nav.scrollLeft=on.offsetLeft-40;
  upd();setTimeout(upd,300);
 })();
+
+;(function(){try{var m={sponsors:(typeof SPONSORS!=='undefined'?SPONSORS.length:null),diy:(typeof SPONSORS!=='undefined'?SPONSORS.filter(function(x){return x.diy==='diy'||/支持DIY|明示/.test(x.tag||'')}).length:null),camps:(typeof CAMPS!=='undefined'?CAMPS.length:null)};document.querySelectorAll('[data-stat]').forEach(function(el){var v=m[el.getAttribute('data-stat')];if(v!=null&&v>0)el.setAttribute('data-count',v)});}catch(e){}})();

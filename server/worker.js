@@ -159,6 +159,26 @@ export default {
         await env.DB.prepare('DELETE FROM applications WHERE id=? AND user_id=?').bind(body.id, u.id).run();
         return json(req, { ok: true });
       }
+      if (path === '/api/favorites' && ['GET', 'POST', 'DELETE'].includes(req.method)) {
+        const u = await authUser(req, env); if (!u) return err(req, '还没登录。', 401);
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS favorites(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,kind TEXT NOT NULL,item_key TEXT NOT NULL,title TEXT NOT NULL DEFAULT \'\',url TEXT NOT NULL DEFAULT \'\',meta TEXT NOT NULL DEFAULT \'\',created_at INTEGER NOT NULL,UNIQUE(user_id,kind,item_key))').run();
+        if (req.method === 'GET') {
+          const rows = await env.DB.prepare('SELECT id,kind,item_key,title,url,meta,created_at FROM favorites WHERE user_id=? ORDER BY created_at DESC,id DESC').bind(u.id).all();
+          return json(req, { ok: true, favorites: rows.results });
+        }
+        const kind = String(body.kind || ''), key = String(body.item_key || '').slice(0, 200);
+        if (!['camp', 'swt', 'sponsor'].includes(kind) || !key) return err(req, '收藏参数不对。');
+        if (req.method === 'DELETE') {
+          await env.DB.prepare('DELETE FROM favorites WHERE user_id=? AND kind=? AND item_key=?').bind(u.id, kind, key).run();
+          return json(req, { ok: true });
+        }
+        const title = String(body.title || key).slice(0, 200);
+        const urlv = /^https?:\/\//.test(String(body.url || '')) ? String(body.url).slice(0, 500) : '';
+        const meta = String(body.meta || '').slice(0, 500);
+        await env.DB.prepare('INSERT INTO favorites(user_id,kind,item_key,title,url,meta,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,kind,item_key) DO UPDATE SET title=excluded.title,url=excluded.url,meta=excluded.meta')
+          .bind(u.id, kind, key, title, urlv, meta, Math.floor(Date.now() / 1000)).run();
+        return json(req, { ok: true });
+      }
       if (path === '/api/data' && req.method === 'GET') {
         const rows = await env.DB.prepare("SELECT key,value FROM kv WHERE key IN ('camps','sponsors','changelog')").all();
         const data = {}; for (const r of rows.results) { try { data[r.key] = JSON.parse(r.value); } catch {} }

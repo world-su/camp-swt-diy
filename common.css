@@ -282,3 +282,7 @@ html body #waifu canvas{object-fit:contain}
 @media(max-width:760px){header .logo{flex:0 1 auto;font-size:14px}.head-r{margin-left:auto}.head-r .btn{padding:6px 8px}}
 
 .sponsor-email{word-break:break-all;margin:.4rem 0}
+.match-row{border-top:1px solid rgba(128,128,128,.35);padding:.7rem 0}
+.match-row:first-of-type{border-top:0}
+.match-name{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+html[data-theme="dark"] .match-name,html[data-theme="dark"] .match-row .sponsor-email a{color:#7dd3fc}

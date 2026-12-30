@@ -1,5 +1,5 @@
 /* 旧 hash 链接兼容：index.html#sponsors 等跳到对应真页面 */
-(function(){var m={find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'match.html',favs:'match.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html'};
+(function(){var m={find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'applications.html',favs:'favorites.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html'};
 var h=location.hash.slice(1),cur=location.pathname.split('/').pop()||'index.html';
 if(m[h]&&m[h]!==cur)location.replace(m[h]+'#'+h);})();
 
@@ -28,7 +28,7 @@ function heroAuto(){clearInterval(heroTimer);
 if(heroSlides.length){heroGo(0);heroAuto();}
 addEventListener('scroll',()=>{$('toTop').style.display=scrollY>500?'block':'none';},{passive:true});
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-const PAGE_FILE={home:'index.html',find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'match.html',favs:'match.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html',account:'account.html'};
+const PAGE_FILE={home:'index.html',find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'applications.html',favs:'favorites.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html',account:'account.html',map:'map.html'};
 function curFile(){const f=location.pathname.split('/').pop();return f||'index.html';}
 function go(p){const f=PAGE_FILE[p];if(f&&f!==curFile()){location.href=f+'#'+p;return;}
 const el=$('page-'+p);if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth'});}
@@ -38,11 +38,11 @@ function renderCamps(){if(!$('campList'))return;
  const q=$('q').value.toLowerCase(),k=$('fKind').value,st=$('fState').value,sk=$('fSkill').value;
  const list=CAMPS.filter(c=>(!k||c.kind===k)&&(!st||c.state===st)&&(!sk||c.skills.includes(sk))&&(!q||(c.name+c.state+c.skills.join()).toLowerCase().includes(q)));
  $('campCount').textContent='当前显示 '+list.length+' 条（共 '+CAMPS.length+' 条，真实官网来源）';
- $('campList').innerHTML=list.length?list.map(c=>`<div class="card"><span class="badge ${c.sample?'sample':'diy'}">${c.sample?'示例':'✅ 已核实'}</span>
+ $('campList').innerHTML=list.length?list.map((c,ci)=>`<div class="card"><span class="badge ${c.sample?'sample':'diy'}">${c.sample?'示例':'✅ 已核实'}</span>
  <span class="badge">${c.kind==='camp'?'Camp Counselor':'SWT'}</span><h3>${esc(c.name)}</h3>
  <p>${esc(c.state)} · ${c.skills.map(esc).join(' / ')}<br>${esc(c.pay)}${c.dates?'<br>📅 '+esc(c.dates):''}<br>${esc(c.note||'')}</p>${c.url?`<p><a href="${esc(c.url)}" target="_blank" rel="noopener">官网招聘页 ↗</a></p>`:''}
- <button class="btn" onclick="contactCamp('${esc(c.name)}')">一键联系模板</button>
- <button class="btn" onclick="quickAdd('${esc(c.name)}','${c.kind}')">加入申请</button>${favBtn(c.kind,c.name)}<div id="tpl-${esc(c.name)}"></div></div>`).join(''):'<div class="empty"><h3>没找到符合的营地/岗位</h3><p class="muted">换个州或技能试试，或者清除筛选看全部。</p><button class="btn primary" onclick="clearCampFilters()">清除筛选</button></div>';
+ <button class="btn" onclick="contactCamp(${CAMPS.indexOf(c)})">一键联系模板</button>
+ <button class="btn" onclick="quickAddCamp(${CAMPS.indexOf(c)})">加入申请</button>${favBtn(c.kind,c.name)}<div id="tpl-${esc(c.name)}"></div></div>`).join(''):'<div class="empty"><h3>没找到符合的营地/岗位</h3><p class="muted">换个州或技能试试，或者清除筛选看全部。</p><button class="btn primary" onclick="clearCampFilters()">清除筛选</button></div>';
 }
 function clearCampFilters(){$('q').value='';$('fKind').value='';$('fState').value='';$('fSkill').value='';renderCamps();}
 function clearSponsorFilters(){$('sKind').value='';$('sDiy').value='';renderSponsors();}
@@ -55,7 +55,7 @@ function showTpl(elId,name,kind){
  el.innerHTML=`<pre>${esc(t)}</pre><button class="btn" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='已复制'">复制模板</button>
  <a class="btn" href="mailto:?subject=${encodeURIComponent('J-1 Application')}&body=${encodeURIComponent(t)}">邮件打开</a>`;
 }
-function contactCamp(name){showTpl('tpl-'+name,name,'camp')}
+function contactCamp(ci){const c=CAMPS[ci];if(c)showTpl('tpl-'+c.name,c.name,'camp')}
 function renderSponsors(){if(!$('sponsorList'))return;
  const k=$('sKind').value,d=$('sDiy').value;
  const list=SPONSORS.filter(s=>(!k||s.kind===k||s.kind==='both')&&(!d||s.diy===d));
@@ -66,7 +66,7 @@ function renderSponsors(){if(!$('sponsorList'))return;
  <div class="fee">${esc(s.fee)}</div><p class="muted">${esc(s.note)}</p>
  <div class="actions"><a class="btn primary" href="${esc(s.url)}" target="_blank" rel="noopener">官网申请 ↗</a>
  <button class="btn" onclick="showTpl('stpl-${i}','${esc(s.name)}','sponsor')">一键联系</button>
- <button class="btn" onclick="quickAdd('${esc(s.name)}','sponsor')">加入申请</button>${favBtn('sponsor',s.name)}</div><div id="stpl-${i}"></div></div>`).join('')
+ <button class="btn" onclick="quickAddSponsor(${i})">加入申请</button>${favBtn('sponsor',s.name)}</div><div id="stpl-${i}"></div></div>`).join('')
  :'<div class="empty"><h3>这个组合下没有赞助商</h3><p class="muted">清除筛选看全部 '+SPONSORS.length+' 家。</p><button class="btn primary" onclick="clearSponsorFilters()">清除筛选</button></div>';
 }
 ['q','fKind','fState','fSkill'].forEach(id=>{if($(id))$(id).addEventListener('input',renderCamps)});
@@ -108,13 +108,13 @@ function renderAuth(){
  $('who').textContent=me?('👋 '+me.username+(me.isAdmin?'（管理员）':'')):'';
  $('authBtn').textContent=me?'退出登录':'登录 / 注册';
  $('adminNav').style.display=me&&me.isAdmin?'':'none';var _as=document.getElementById('adminSection');if(_as)_as.style.display=me&&me.isAdmin?'':'none';
- if($('appHint'))$('appHint').textContent=me?'已登录，申请存后端，换设备也在。':'未登录本地模式，登录后存后端。';
+ if($('appHint'))$('appHint').textContent=me?'已登录，申请按账号保存，换设备也在。':'未登录：登录后申请按账号保存。';
 }
-$('authBtn').onclick=()=>{if(me){token='';me=null;localStorage.removeItem('camp_token');localStorage.removeItem('camp_user');renderAuth();loadFavs();go('home');}else location.href='account.html';};
+$('authBtn').onclick=()=>{if(me){token='';me=null;localStorage.removeItem('camp_token');localStorage.removeItem('camp_user');renderAuth();loadFavs();loadApps();go('home');}else location.href='account.html';};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('primary',x===b));
  ['login','register','forgot'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'':'none');});
-function authOk(d){token=d.token;me=d.user;localStorage.setItem('camp_token',token);localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();if($('authDlg'))$('authDlg').close();loadFavs();alert('欢迎，'+me.username);}
+function authOk(d){token=d.token;me=d.user;localStorage.setItem('camp_token',token);localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();if($('authDlg'))$('authDlg').close();loadFavs();loadApps();alert('欢迎，'+me.username);}
 async function doLogin(ev){
  if(!markErr('lAccount',!$('lAccount').value.trim())){$('authMsg').textContent='先填用户名或邮箱。';return;}
  if(!markErr('lPw',!$('lPw').value)){$('authMsg').textContent='先填密码。';return;}
@@ -145,40 +145,90 @@ async function doForgot(ev){
  try{await api('/api/forgot/reset',{method:'POST',body:{email:$('fEmail').value.trim(),code:$('fCode').value.trim(),password:$('fPw').value}});$('authMsg').textContent='密码已重置，去登录。';}
  catch(e){$('authMsg').textContent=e.message;}finally{done();}}
 
-function localApps(){try{return JSON.parse(localStorage.getItem('camp_apps')||'[]')}catch(e){return[]}}
+/* 我的申请：登录后按账号存后端，状态五档，旧状态自动归一 */
+const APP_STATUSES=['准备中','已投递','面试中','拿到offer','已拒绝'];
+const APP_STATUS_MAP={'想投':'准备中','拿到Offer':'拿到offer','已拒/放弃':'已拒绝','Preparing':'准备中','Applied':'已投递','Interviewing':'面试中','Offer received':'拿到offer','Rejected':'已拒绝'};
+let APPS=[],appEditId=null;
+function kindLabel(k){return k==='sponsor'?'赞助商':k==='swt'?'SWT':'Camp';}
+function normStatus(s){return APP_STATUS_MAP[s]||(APP_STATUSES.includes(s)?s:'准备中');}
 async function loadApps(){if(!$('appList'))return;
- let list;
- if(me){try{list=(await api('/api/applications')).applications;}catch(e){list=localApps();}}
- else list=localApps();
- window._apps=list;
- $('appList').innerHTML=list.length?list.map((a,i)=>`<div class="card"><div class="app-row"><b>${esc(a.title)}</b>
- <span class="badge">${esc(a.kind)}</span>${a.deadline?'<span class="muted">截止 '+esc(a.deadline)+'</span>':''}<span style="flex:1"></span>
- <label class="muted">状态</label><select onchange="setAppStatus(${i},this.value)">${['想投','已投递','面试中','拿到Offer','已拒/放弃'].map(st=>`<option ${st===a.status?'selected':''}>${st}</option>`).join('')}</select>
- <button class="btn" onclick="delApp(${a.id||0},'${esc(a.title)}')">删除</button></div>
- ${a.note?'<p class="muted">'+esc(a.note)+'</p>':''}</div>`).join('')
- :'<div class="empty"><h3>还没有申请</h3><p class="muted">去找营地/岗位或赞助商，点「加入申请」加第一条。</p><button class="btn primary" onclick="go(\'find\')">去找营地/岗位</button></div>';
+ const gate=$('appGate'),main=$('appMain');
+ if($('appHint'))$('appHint').textContent=me?'已登录，申请按账号保存，换设备也在。':'未登录：登录后申请按账号保存。';
+ if(!me||!token){if(gate)gate.style.display='';if(main)main.style.display='none';return;}
+ if(gate)gate.style.display='none';if(main)main.style.display='';
+ try{APPS=((await api('/api/applications')).applications||[]).map(a=>({...a,status:normStatus(a.status)}));}
+ catch(e){$('appList').innerHTML='<div class="empty"><h3>加载失败</h3><p class="muted">'+esc(e.message)+'</p><button class="btn primary" onclick="loadApps()">重试</button></div>';return;}
+ renderApps();
 }
-async function setAppStatus(i,status){
- const a=(window._apps||[])[i];if(!a)return;a.status=status;
- if(me&&a.id){try{await api('/api/applications',{method:'POST',body:a});}catch(e){alert(e.message);loadApps();}}
- else{const l=localApps();const t=l.find(x=>x.id===a.id||x.title===a.title);if(t)t.status=status;localStorage.setItem('camp_apps',JSON.stringify(l));}
+function renderApps(){if(!$('appList'))return;
+ const counts={};APP_STATUSES.forEach(s=>counts[s]=0);APPS.forEach(a=>counts[a.status]++);
+ if($('appStats'))$('appStats').innerHTML='<div class="stat"><b>'+APPS.length+'</b><span>总申请</span></div>'
+  +APP_STATUSES.map(s=>'<div class="stat"><b>'+counts[s]+'</b><span>'+s+'</span></div>').join('');
+ const q=($('appSearch')?$('appSearch').value:'').trim().toLowerCase();
+ const fs=$('appFilterStatus')?$('appFilterStatus').value:'',fk=$('appFilterKind')?$('appFilterKind').value:'';
+ const sort=$('appSort')?$('appSort').value:'updated';
+ let list=APPS.filter(a=>(!fs||a.status===fs)&&(!fk||a.kind===fk)&&(!q||(a.title+' '+(a.note||'')).toLowerCase().includes(q)));
+ list=[...list].sort((x,y)=>sort==='title'?String(x.title).localeCompare(String(y.title))
+  :sort==='deadline'?String(x.deadline||'9999').localeCompare(String(y.deadline||'9999'))
+  :(y.updated_at||0)-(x.updated_at||0));
+ if(!APPS.length){$('appList').innerHTML='<div class="empty"><h3>还没有申请</h3><p class="muted">去找营地/岗位或赞助商，点「加入申请」加第一条。</p><button class="btn primary" onclick="go(\'find\')">去找营地/岗位</button> <button class="btn" onclick="go(\'sponsors\')">看赞助商</button></div>';return;}
+ if(!list.length){$('appList').innerHTML='<div class="empty"><h3>没有符合条件的申请</h3><p class="muted">换个关键词或清除筛选试试。</p><button class="btn primary" onclick="clearAppFilters()">清除筛选</button></div>';return;}
+ $('appList').innerHTML=list.map(a=>`<div class="card"><div class="app-row"><b>${esc(a.title)}</b>
+ <span class="badge">${kindLabel(a.kind)}</span><span class="badge st-${APP_STATUSES.indexOf(a.status)}">${esc(a.status)}</span>
+ ${a.deadline?'<span class="muted">日期/截止 '+esc(a.deadline)+'</span>':''}<span style="flex:1"></span>
+ <label class="muted">状态</label><select onchange="setAppStatus(${a.id},this.value)">${APP_STATUSES.map(st=>`<option value="${st}" ${st===a.status?'selected':''}>${st}</option>`).join('')}</select>
+ ${a.url?`<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">官网 ↗</a>`:''}
+ <button class="btn" onclick="editApp(${a.id})">编辑</button>
+ <button class="btn" onclick="delApp(${a.id})">删除</button></div>
+ ${a.note?'<p class="muted">'+esc(a.note)+'</p>':''}</div>`).join('');
 }
+function clearAppFilters(){['appSearch','appFilterStatus','appFilterKind'].forEach(id=>{if($(id))$(id).value='';});renderApps();}
+async function setAppStatus(id,status){
+ const a=APPS.find(x=>x.id===id);if(!a)return;a.status=status;renderApps();
+ try{await api('/api/applications',{method:'POST',body:a});}catch(e){alert(e.message);loadApps();}
+}
+function resetAppForm(){appEditId=null;
+ ['aTitle','aUrl','aNote','aDeadline'].forEach(id=>{if($(id))$(id).value='';});
+ if($('aStatus'))$('aStatus').value='准备中';
+ if($('appFormTitle'))$('appFormTitle').textContent='新增申请';
+ if($('appSaveBtn'))$('appSaveBtn').textContent='新增申请';
+ if($('appCancelBtn'))$('appCancelBtn').style.display='none';
+}
+function editApp(id){const a=APPS.find(x=>x.id===id);if(!a)return;appEditId=id;
+ $('aTitle').value=a.title||'';$('aKind').value=a.kind||'camp';$('aStatus').value=a.status;
+ $('aDeadline').value=a.deadline||'';$('aUrl').value=a.url||'';$('aNote').value=a.note||'';
+ $('appFormTitle').textContent='编辑申请';$('appSaveBtn').textContent='保存修改';$('appCancelBtn').style.display='';
+ $('aTitle').scrollIntoView({behavior:'smooth',block:'center'});$('aTitle').focus();
+}
+function cancelEditApp(){resetAppForm();}
 async function addApp(ev){
- const a={title:$('aTitle').value.trim(),kind:$('aKind').value,status:$('aStatus').value,note:$('aNote').value,deadline:$('aDeadline').value};
+ if(!me||!token){alert('登录后才能保存申请，申请按账号保存不会掉。');location.href='account.html';return;}
+ const a={title:$('aTitle').value.trim(),kind:$('aKind').value,status:$('aStatus').value,
+  note:$('aNote').value.trim(),deadline:$('aDeadline').value,url:$('aUrl')?$('aUrl').value.trim():''};
+ if(appEditId)a.id=appEditId;
  if(!markErr('aTitle',!a.title))return alert('先填营地/岗位/赞助商名字');
+ if(a.url&&!/^https?:\/\//.test(a.url)){markErr('aUrl',true);return alert('官网链接要以 https:// 开头');}
  const done=busy(ev&&ev.target,'保存中…');
- try{
-  if(me)await api('/api/applications',{method:'POST',body:a});
-  else{const l=localApps();l.unshift({id:Date.now(),...a});localStorage.setItem('camp_apps',JSON.stringify(l));}
-  $('aTitle').value='';$('aNote').value='';loadApps();
- }catch(e){alert(e.message);}finally{done();}
+ try{await api('/api/applications',{method:'POST',body:a});resetAppForm();await loadApps();}
+ catch(e){alert(e.message);}finally{done();}
 }
-function quickAdd(title,kind){if(!$('aTitle')){localStorage.setItem('camp_quickadd',JSON.stringify({title,kind}));location.href='match.html#apps';return;}$('aTitle').value=title;$('aKind').value=kind==='sponsor'?'sponsor':kind;go('apps');}
-async function delApp(id,title){
- if(me&&id){try{await api('/api/applications',{method:'DELETE',body:{id}});}catch(e){alert(e.message);}}
- else localStorage.setItem('camp_apps',JSON.stringify(localApps().filter(a=>a.title!==title)));
- loadApps();
+function quickAdd(title,kind,url){
+ localStorage.setItem('camp_quickadd',JSON.stringify({title,kind,url:url||''}));
+ if($('aTitle')&&me){applyQuickAdd();window.scrollTo({top:0,behavior:'smooth'});return;}
+ location.href='applications.html';
 }
+function applyQuickAdd(){try{const q=JSON.parse(localStorage.getItem('camp_quickadd')||'null');
+ if(q&&$('aTitle')&&me){$('aTitle').value=q.title;$('aKind').value=q.kind==='sponsor'?'sponsor':q.kind;
+  if($('aUrl')&&q.url)$('aUrl').value=q.url;localStorage.removeItem('camp_quickadd');}}catch(e){}}
+async function delApp(id){
+ const a=APPS.find(x=>x.id===id);
+ if(!confirm('删除申请「'+(a?a.title:'')+'」？'))return;
+ try{await api('/api/applications',{method:'DELETE',body:{id}});if(appEditId===id)resetAppForm();await loadApps();}
+ catch(e){alert(e.message);}
+}
+['appSearch','appFilterStatus','appFilterKind','appSort'].forEach(id=>{if($(id))$(id).addEventListener('input',renderApps);});
+function quickAddCamp(ci){const c=CAMPS[ci];if(c)quickAdd(c.name,c.kind,c.url);}
+function quickAddSponsor(i){const x=SPONSORS[i];if(x)quickAdd(x.name,'sponsor',x.url);}
 function calc(){const t=35+185+['cSponsor','cFlight','cOther'].reduce((s,id)=>s+(+$(''+id).value||0),0);$('cTotal').textContent='总计约 $'+t;}
 ['cSponsor','cFlight','cOther'].forEach(id=>{if($(id))$(id).addEventListener('input',calc)});if($('cTotal'))calc();
 /*HR-SCORE-START*/
@@ -223,8 +273,8 @@ let hrI=0,hrLast=null;
 function hrLang(){try{return (window.__campLang&&window.__campLang())||localStorage.getItem('camp-lang')||'zh'}catch(e){return 'zh'}}
 function hrT(zh,en){return hrLang()==='en'?en:zh}
 function hrHas(text,syn){const t=' '+text.toLowerCase().replace(/[^a-z0-9' -]/g,' ')+' ';return syn.split('|').some(w=>t.includes(w.trim().toLowerCase()))}
-function hrScore(text,idx){
- const raw=String(text||'').trim(),q=HR[idx==null?hrI:idx];
+function hrScore(text,idx,bank){
+ const raw=String(text||'').trim(),q=(bank||HR)[idx==null?hrI:idx];
  if(!raw)return{empty:true,total:0};
  const words=raw.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g)||[],wc=words.length;
  const sents=raw.split(/[.!?]+/).map(x=>x.trim()).filter(x=>/[A-Za-z]/.test(x)),sc=sents.length;
@@ -267,8 +317,8 @@ function hrShow(){if(!$('hrQ'))return;$('hrQ').textContent='Q'+(hrI+1)+'/'+HR.le
  if($('hrHintOut'))$('hrHintOut').textContent='';if($('hrScoreOut'))$('hrScoreOut').innerHTML='';hrLast=null;}
 function hrNext(){hrI=(hrI+1)%HR.length;if($('hrA'))$('hrA').value='';hrShow();if($('hrA'))$('hrA').focus();}
 function hrHint(){if($('hrHintOut'))$('hrHintOut').innerHTML='<b>'+hrT('参考答法','Sample answer')+':</b> '+esc(HR[hrI].s)+'<br><span class="muted">'+esc(hrT(HR[hrI].h,HR[hrI].he))+'</span>';}
-function hrRender(r){
- const out=$('hrScoreOut');if(!out)return;
+function hrRender(r,outId){
+ const out=$(outId||'hrScoreOut');if(!out)return;
  if(r.empty){out.innerHTML='<p style="color:#dc2626;font-weight:700">'+hrT('先用英文写几句再提交，空答不打分。','Write a few sentences in English first — empty answers are not scored.')+'</p>';return;}
  const en=hrLang()==='en',gradeTxt={A:en?'Excellent':'优秀',B:en?'Good':'良好',C:en?'Pass':'合格',D:en?'Needs work':'待提高',E:en?'Practice more':'重练'}[r.grade];
  const tips=[];
@@ -278,17 +328,78 @@ function hrRender(r){
  if(!r.structParts[1])tips.push(en?'Add a past experience (last summer / I taught / I volunteered...).':'加一段过去经历（last summer / I taught / I volunteered…）。');
  if(!r.structParts[3])tips.push(en?'End politely: “Thank you” / “I look forward to...”.':'结尾礼貌收束：Thank you / I look forward to…。');
  if(!tips.length)tips.push(en?'Strong answer — practice saying it out loud in 45-60 seconds.':'答得很好，练到能 45-60 秒流畅说出来。');
+ /* 综合评价 + 稳妥度 + 预估通过率 + 五维条形 + 改进优先级 */
+ const dimNames=r.parts.map(x=>en?x.label[1]:x.label[0]);
+ const ratios=r.parts.map(x=>x.max?x.score/x.max:0);
+ const strong=dimNames.filter((_,i)=>ratios[i]>=0.8),weak=dimNames.filter((_,i)=>ratios[i]<0.6);
+ const keyRatio=ratios[1]||0,gramRatio=ratios[3]||0;
+ const passRate=Math.max(3,Math.min(97,Math.round((r.total-35)*1.6+(keyRatio-0.5)*10+(gramRatio-0.5)*6)));
+ const stability=r.total>=85?(en?'Solid':'稳'):r.total>=70?(en?'Fairly solid':'较稳'):r.total>=55?(en?'Shaky':'悬'):(en?'At risk':'危险');
+ const evalTxt=en
+  ?('Overall this answer is '+(r.total>=80?'strong':r.total>=65?'workable':r.total>=50?'below the bar':'not ready yet')
+    +(strong.length?'. Strengths: '+strong.join(', '):'')
+    +(weak.length?'. Weak spots: '+weak.join(', ')+', which is where an interviewer would push next.':'. No obvious weak dimension.')
+    +' Estimated pass chance about '+passRate+'% (estimate only, for practice reference).')
+  :('综合看，这道回答'+(r.total>=80?'已经很能打':r.total>=65?'基本能过关':r.total>=50?'还在及格线下':'还没准备好')
+    +(strong.length?'，强项在'+strong.join('、'):'')
+    +(weak.length?'；短板在'+weak.join('、')+'，面试官追问大概率从这里下手。':'；五维没有明显短板。')
+    +'按分数、切题和语法综合估算，预估通过率约 '+passRate+'%（仅供练习参考，不代表真实录取）。');
+ const prio=[];
+ r.missingKeys.forEach(g=>prio.push((en?'Cover the missing point: ':'先补切题点：')+(en?g[1]:g[0])));
+ if(ratios[2]<0.6)prio.push(en?'Fix structure: opening → experience → skills → polite closing.':'先修结构：开头→经历→技能→礼貌结尾。');
+ if(ratios[3]<0.6)prio.push(en?'Clean up grammar basics: capitals, periods, subject-verb agreement.':'先清语法基础：大小写、句号、主谓一致。');
+ if(r.wc<60)prio.push(en?'Lengthen to 60-120 words with one concrete example.':'篇幅补到 60-120 词，加一个真实例子。');
+ if(r.wc>140)prio.push(en?'Trim to about 120 words; cut repetition.':'压到 120 词左右，删重复。');
+ r.missingPoints.forEach(g=>prio.push((en?'Add sample point: ':'补参考要点：')+(en?g[1]:g[0])));
+ if(!prio.length)prio.push(en?'Polish delivery: say it aloud in 45-60 seconds, naturally.':'最后练口头表达：45-60 秒自然说完。');
+ const bars=r.parts.map((x,i)=>'<div style="display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;margin:5px 0">'
+  +'<span>'+esc(dimNames[i])+'</span>'
+  +'<span style="height:10px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;display:block">'
+  +'<span style="display:block;height:100%;width:'+Math.round(ratios[i]*100)+'%;background:'+(ratios[i]>=0.8?'#22c55e':ratios[i]>=0.6?'#f7b500':'#dc2626')+'"></span></span>'
+  +'<b>'+x.score+'/'+x.max+'</b></div>').join('');
+ const extra='<p style="margin:10px 0"><b>'+(en?'Overall evaluation':'综合评价')+':</b> '+esc(evalTxt)+'</p>'
+  +'<p style="margin:6px 0"><b>'+(en?'Interview stability':'面试稳妥度')+': '+stability+'</b> · <b>'
+  +(en?'Estimated pass rate':'预估通过率')+': '+passRate+'%</b> <span class="muted">('+(en?'estimate only':'仅供参考')+')</span></p>'
+  +'<p style="margin:8px 0"><b>'+(en?'Five dimensions':'五维评分')+':</b></p>'+bars
+  +'<p style="margin:8px 0"><b>'+(en?'Improvement priorities':'改进优先级')+':</b></p><ol style="margin:4px 0 4px 20px">'
+  +prio.slice(0,5).map((t,i)=>'<li><b>P'+(i+1)+'</b> '+esc(t)+'</li>').join('')+'</ol>';
  out.innerHTML='<div style="border:2px solid currentColor;border-radius:14px;padding:12px;margin:10px 0">'
  +'<div style="font-size:28px;font-weight:800">'+r.total+' / 100 <span style="font-size:16px">'+r.grade+' · '+gradeTxt+'</span></div>'
  +'<div style="height:10px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+r.total+'%;background:'+(r.total>=80?'#22c55e':r.total>=60?'#f7b500':'#dc2626')+'"></div></div>'
  +r.parts.map(x=>'<p style="margin:6px 0"><b>'+esc(en?x.label[1]:x.label[0])+' '+x.score+'/'+x.max+'</b><br><span class="muted">'+esc(en?x.note[1]:x.note[0])+'</span></p>').join('')
  +'<p style="margin:8px 0"><b>'+(en?'Improve next':'改进建议')+':</b></p><ul style="margin:4px 0 4px 18px">'+tips.slice(0,5).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
+ +extra
  +'<p style="margin:8px 0"><b>'+(en?'Sample answer':'参考答法')+':</b> '+esc(r.q.s)+'</p></div>';
 }
 function hrSubmit(){const r=hrScore($('hrA')?$('hrA').value:'',hrI);hrLast=r;hrRender(r);
- if(r.empty&&$('hrA'))$('hrA').focus();}
+ if(r.empty){if($('hrA'))$('hrA').focus();return;}
+ try{const sc=JSON.parse(localStorage.getItem('camp_hr_scores')||'{}');sc[hrI]={total:r.total,
+  parts:r.parts.map(x=>x.max?x.score/x.max:0)};localStorage.setItem('camp_hr_scores',JSON.stringify(sc));}catch(e){}
+ renderHrReport();}
+function renderHrReport(){const el=$('hrReport');if(!el)return;
+ let sc={};try{sc=JSON.parse(localStorage.getItem('camp_hr_scores')||'{}')}catch(e){}
+ const done=Object.keys(sc).length,en=hrLang()==='en';
+ if(!done){el.innerHTML='<p class="muted">'+(en?'Finish questions to build your total report (0/'+HR.length+' done).':'做完题目这里出总报告（已完成 0/'+HR.length+' 题）。')+'</p>';return;}
+ const totals=Object.values(sc).map(x=>x.total),avg=Math.round(totals.reduce((a,b)=>a+b,0)/totals.length);
+ const passRate=Math.max(3,Math.min(97,Math.round((avg-35)*1.6)));
+ const dimAvg=[0,1,2,3,4].map(i=>Object.values(sc).reduce((a,x)=>a+(x.parts[i]||0),0)/done);
+ const dimNames=en?['Length','On-topic','Structure','Grammar','Key points']:['篇幅','切题','结构','语法','要点'];
+ const weak=dimNames.filter((_,i)=>dimAvg[i]<0.65);
+ const all=done>=HR.length;
+ const advice=avg>=80?(en?'Ready to apply — keep polishing delivery.':'可以投递了，边投边练口头表达。')
+  :avg>=65?(en?'Close: fix weak dimensions, then apply.':'接近了：补完薄弱项就可以投。')
+  :(en?'Not yet: practice more before applying.':'先别投：再练几轮把平均分拉到 65+。');
+ el.innerHTML='<h4>'+(en?'Total report':'总报告')+' ('+done+'/'+HR.length+')</h4>'
+ +'<p>'+(en?'Average':'平均分')+': <b>'+avg+'</b> · '+(en?'Estimated pass rate':'预估通过率')+': <b>'+passRate+'%</b> <span class="muted">('+(en?'estimate only':'仅供参考')+')</span></p>'
+ +'<p>'+(en?'Weak dimensions':'薄弱项')+': <b>'+(weak.length?weak.join(en?', ':'、'):(en?'none obvious':'无明显薄弱项'))+'</b></p>'
+ +dimNames.map((n,i)=>'<div style="display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;margin:5px 0"><span>'+n+'</span><span style="height:10px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;display:block"><span style="display:block;height:100%;width:'+Math.round(dimAvg[i]*100)+'%;background:'+(dimAvg[i]>=0.8?'#22c55e':dimAvg[i]>=0.65?'#f7b500':'#dc2626')+'"></span></span><b>'+Math.round(dimAvg[i]*100)+'%</b></div>').join('')
+ +(all?'<p><b>'+(en?'Apply now?':'是否建议投递')+': '+advice+'</b></p>'
+      :'<p class="muted">'+(en?'Finish all '+HR.length+' for the apply-or-not verdict.':'做完 '+HR.length+' 题出是否建议投递结论。')+'</p>')
+ +'<button class="btn" onclick="resetHrScores()">'+(en?'Reset scores':'重置成绩')+'</button>';}
+function resetHrScores(){localStorage.removeItem('camp_hr_scores');renderHrReport();}
+if($('hrReport'))renderHrReport();
 if($('hrQ'))hrShow();
-if($('langBtn'))$('langBtn').addEventListener('click',()=>setTimeout(()=>{if(hrLast)hrRender(hrLast);if($('hrHintOut')&&$('hrHintOut').textContent)hrHint();},80));
+if($('langBtn'))$('langBtn').addEventListener('click',()=>setTimeout(()=>{if(hrLast)hrRender(hrLast);if($('hrHintOut')&&$('hrHintOut').textContent)hrHint();renderHrReport();},80));
 /*HR-SCORE-END*/
 
 async function loadAdmin(){if(!$('adminOut'))return;
@@ -324,7 +435,7 @@ if($('mKind')&&qs.get('kind')){$('mKind').value=qs.get('kind');if(qs.get('skills
   if(Array.isArray(d.data.sponsors)&&d.data.sponsors.length){SPONSORS=d.data.sponsors;renderSponsors();}
   if(Array.isArray(d.data.camps)&&d.data.camps.length){CAMPS=d.data.camps;if($('fState')){$('fState').innerHTML='<option value="">全部州</option>';$('fSkill').innerHTML='<option value="">全部技能</option>';}fillFilters();renderCamps();}
  }catch(e){}
- if(token){try{me=(await api('/api/me')).user;localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();loadFavs();}catch(e){}}
+ if(token){try{me=(await api('/api/me')).user;localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();loadFavs();loadApps();applyQuickAdd();}catch(e){}}
 })();
 
 
@@ -357,7 +468,7 @@ draw();})();
 
 
 (function(){
-var D={"自己找营地，自己拿 Offer": "Find your own camp, get your own offer", "自己找营地，": "Find your own camp,", "自己拿 Offer": "get your own offer", "纯公益 · 免费": "Non-profit · Free", "纯公益免费": "free & non-profit", "纯公益": "Non-profit", "首页": "Home", "找营地/岗位": "Find Camps / Jobs", "找营地 / 岗位": "Find Camps / Jobs", "赞助商目录 · DIY 分类": "Sponsor Directory · DIY", "赞助商": "Sponsors", "智能匹配": "Smart Match", "我的申请": "My Applications", "我的收藏": "My Favorites", "收藏": "Save", "已收藏": "Saved", "取消收藏": "Remove", "还没收藏": "No favorites yet", "登录后收藏按账号保存，换设备也在。": "Favorites are saved to your account after login.", "工具箱": "Toolbox", "DIY指南": "DIY Guide", "DIY 全流程指南": "DIY Step-by-Step Guide", "费用明细": "Costs", "选岗避坑": "Avoid Pitfalls", "常见问题": "FAQ", "管理员面板": "Admin Panel", "管理员": "Admin", "登录 / 注册": "Log in / Sign up", "省掉中介匹配费": "Skip agency placement fees", "1分钟选营匹配诊断": "1-minute camp match check", "看哪些赞助商支持 DIY": "See DIY-friendly sponsors", "搜索": "Search", "数据源": "Data sources", "赞助商收录（家）": "Sponsors listed", "官网明示支持 DIY（家）": "Officially DIY-friendly", "营地/岗位条目（示例已标注）": "Camp/job listings (samples marked)", "功能页面与工具": "Pages & tools", "第1步：选你的技能（最多3个）": "Step 1: Pick your skills (max 3)", "第2步：选偏好": "Step 2: Preferences", "第3步：出推荐结果": "Step 3: Get recommendations", "SWT 岗位": "SWT Jobs", "全部州": "All states", "全部类别": "All types", "全部技能": "All skills", "全部": "All", "18+ 带孩子教活动，包食宿常见，整夏收入常见 $2000+。": "Ages 18+, lead kids' activities; room & board often included, $2000+ per summer is common.", "在读大学生，季节工 + 旅行，中国学生须入境前落实工作。": "For enrolled university students: seasonal work + travel; Chinese students must be pre-placed.", "DIY 三步，别搞反顺序": "DIY in 3 steps — in this order", "1. 自己投": "1. Apply yourself", "筛营地/岗位，发英文邮件+简历+视频，面试拿书面 offer。": "Filter camps/jobs, send email + resume + video, interview, get a written offer.", "2. 找 Sponsor": "2. Find a sponsor", "选接受 self-placement 的 sponsor，只买 sponsorship / DS-2019 / 保险。": "Pick a sponsor that accepts self-placement; buy only sponsorship / DS-2019 / insurance.", "3. 面签出发": "3. Visa interview & go", "SEVIS $35 + 签证费 $185，面签过后再订机票。项目后 30 天只能旅行。": "SEVIS $35 + visa fee $185; book flights after approval. 30 days of travel after the program, no work.", "本站不冒充 sponsor，不承诺下签或 placed。营地数据每天查、有变化才更新。": "We are not a sponsor and never promise a visa or placement. Data is checked daily and updated when it changes.", "选岗避坑：SWT 禁家政、需驾照、病人护理、纯佣金、夜班为主；先确认住宿和交通再签 offer。": "SWT bans: domestic work, driving jobs, patient care, commission-only, mainly night shifts. Confirm housing & transport before signing.", "✅ 支持 DIY": "✅ DIY-friendly", "只做全包": "Full-service only", "待核实": "To verify", "你想走哪条？": "Which path?", "SWT（在读大学生）": "SWT (enrolled students)", "技能/偏好（逗号分隔，如 游泳,篮球,酒店）": "Skills/preferences (comma separated)", "英语水平": "English level", "能日常交流": "Conversational", "流利": "Fluent", "一般": "Basic", "给我推荐": "Recommend for me", "想投": "Want to apply", "已投递": "Applied", "面试中": "Interviewing", "拿到Offer": "Offer received", "已拒/放弃": "Rejected / dropped", "新增申请": "Add application", "费用计算器（USD）": "Cost calculator (USD)", "Sponsor 费": "Sponsor fee", "机票": "Flights", "其他（体检/背景/零花）": "Other (medical/background/pocket money)", "SEVIS $35 + 签证 $185 固定计入。": "SEVIS $35 + visa $185 included.", "DIY 时间线清单": "DIY timeline", "9-12月：定类别，筛营地/岗位，备简历+自我介绍视频": "Sep–Dec: choose path, shortlist camps/jobs, prepare resume + intro video", "12-3月：投递面试，拿书面 offer": "Dec–Mar: apply, interview, get written offer", "拿 offer 后：找支持 DIY 的 sponsor，交材料等 DS-2019": "After offer: find a DIY-friendly sponsor, submit docs, wait for DS-2019", "交 SEVIS、填 DS-160、面签": "Pay SEVIS, fill DS-160, visa interview", "面签过：买机票、保险、背景调查/体检": "After approval: flights, insurance, background check/medical", "入境后向 sponsor 报到，SEVIS check-in": "Check in with sponsor after arrival (SEVIS)", "HR 模拟面试（英文）": "HR mock interview (English)", "提交打分": "Submit & score", "下一题": "Next question", "看参考答法": "See sample answer", "DIY 不是绕过 sponsor，而是": "DIY doesn't bypass the sponsor — you", "自己找营地/岗位拿 offer，再找接受 self-placement 的 sponsor 只买 sponsorship / DS-2019 / 保险": "find your own camp/job and offer, then buy only sponsorship / DS-2019 / insurance from a self-placement sponsor", "，省掉中介匹配费。J-1 必须通过美国国务院指定的 sponsor 才能申请，自己办不了 DS-2019。": ", skipping agency fees. J-1 requires a State Department-designated sponsor; you can't issue your own DS-2019.", "🏕️ Camp Counselor 适合谁": "🏕️ Who Camp Counselor fits", "18 岁以上，学生、青年工作者、教师或有专长者": "18+, students, youth workers, teachers or specialists", "在夏令营带孩子、教活动（游泳、球类、手工、音乐等）": "Lead kids and teach activities (swimming, sports, crafts, music…)", "最长 4 个月，须提前落实营地，过面试、推荐和背景调查": "Up to 4 months; camp secured in advance, interview, references, background check", "不能做厨房、保洁、行政——那是 support staff，走 SWT 类别": "No kitchen/cleaning/admin — that's support staff under SWT", "包食宿常见，工资与美国同岗相同，整夏收入常见 $2000+（机构口径）": "Room & board often included; same pay as US staff; $2000+/summer common", "🧳 SWT 适合谁": "🧳 Who SWT fits", "境外全日制在读大学生，至少读完一学期": "Full-time university students abroad, at least one semester done", "暑假季节性工作，最长 4 个月；中国学生须入境前落实工作（pre-placed）": "Summer seasonal work up to 4 months; Chinese students must be pre-placed", "工作须与美国人有接触，工资不低于当地/联邦最低工资较高者": "Job must involve contact with Americans; pay at least the higher of state/federal minimum wage", "营地厨房/维护/保洁等 support staff 也走 SWT，须在读大学生": "Camp support staff (kitchen/maintenance/cleaning) also goes via SWT, students only", "一步步来，别搞反顺序": "Step by step, in order", "定类别": "Choose your category", "先分清走 Camp Counselor 还是 SWT。身份不符合别硬凑：不是在读大学生走不了 SWT；只想做厨房保洁走不了 Counselor。": "Camp Counselor or SWT first. Not a student? No SWT. Only want kitchen/cleaning? Not Counselor.", "自己找营地 / 岗位": "Find your own camp / job", "Camp：按州、营地类型（住宿营、日营、体育/艺术/水上专项营等）、你的技能和日期筛。SWT：按岗位类型、时薪、工时、住宿、城市筛。用本站「找营地/岗位」和「智能匹配」先缩小范围，申请季前一年 9 月到次年 3 月为主，越早选择越多。": "Camp: filter by state, camp type, skills, dates. SWT: by job type, wage, hours, housing, city. Use Find + Smart Match here; season runs Sep–Mar, earlier = more choice.", "投递 + 面试拿 Offer": "Apply + interview for an offer", "发英文邮件 + 简历 + 自我介绍视频。营地/雇主面试通过后，拿到": "Send English email + resume + intro video. After passing the interview, get a", "书面 offer / 合同": "written offer / contract", "再往下走，口头答应不算。合同里确认工资、工时、食宿、起止日期。": "before moving on — verbal promises don't count. Confirm pay, hours, room & board, dates in the contract.", "选支持 DIY 的 Sponsor": "Pick a DIY-friendly sponsor", "拿着 offer 找接受 self-placement 的 sponsor，sponsor 会审核营地/雇主是否合规（job vetting），通过后发 DS-2019。用本站「赞助商」页筛选 ✅ 支持 DIY 的，一键联系确认当年费用和材料要求。": "Take your offer to a self-placement sponsor; they vet the camp/employer, then issue the DS-2019. Filter ✅ DIY-friendly sponsors here and contact them for current fees/docs.", "交 SEVIS 费 + 填 DS-160": "Pay SEVIS + DS-160", "拿到 DS-2019 后交 SEVIS 费（SWT / Camp Counselor 为 $35），填 DS-160，预约面签，签证费 $185。": "With DS-2019 in hand: SEVIS fee $35 (SWT/Camp), DS-160, book interview, visa fee $185.", "面签": "Visa interview", "带齐材料去使领馆面签，讲清项目内容、回国计划。面签结果由签证官决定，任何人承诺包过都是假的。": "Bring all documents; explain the program and your return plan. The officer decides — anyone promising approval is lying.", "出发前准备": "Before departure", "面签过后再订机票。买好保险（sponsor 一般要求或包含），做背景调查/体检（按营地和 sponsor 要求），入境不早于 DS-2019 开始前 30 天。": "Book flights only after approval. Insurance, background check/medical as required; enter no earlier than 30 days before DS-2019 start.", "入境报到 + 工作 + 旅行": "Arrive, work, travel", "入境后按 sponsor 要求报到、做 SEVIS check-in。项目结束后有 30 天 grace period 可以旅行，但不能工作。": "Check in with your sponsor on arrival. After the program: 30-day grace period for travel, no work.", "材料清单（参考，以 sponsor 要求为准）": "Document checklist (sponsor's list wins)", "护照（有效期覆盖项目期）": "Passport (valid through program)", "英文简历 + 自我介绍视频": "English resume + intro video", "营地/雇主书面 offer 或合同": "Written camp/employer offer or contract", "在读证明（SWT 必备）/ 学历或专长证明（Camp）": "Enrollment proof (SWT) / education or specialty proof (Camp)", "推荐信（Camp 常见要求）": "Reference letters (common for Camp)", "背景调查、体检报告（按要求）": "Background check, medical report (as required)", "DS-2019、SEVIS 缴费收据、DS-160 确认页、面签预约单": "DS-2019, SEVIS receipt, DS-160 confirmation, interview appointment", "保险单、机票行程（面签后订）": "Insurance policy, flight itinerary (book after approval)", "本站纯公益免费，不冒充 sponsor，不承诺下签或 placed。": "Non-profit and free. Not a sponsor; no visa/placement promises.", "以下为参考数字，": "Reference figures only,", "以 sponsor / 营地官网当年公布为准": "check the sponsor/camp's current official prices", "，投递前自行核实。用工具箱里的费用计算器可以按你的情况算总价。": ". Verify before applying; use the Toolbox calculator for your total.", "DIY vs 中介全包，怎么省": "DIY vs agency full-service", "项目": "Item", "DIY（自己找）": "DIY (self-found)", "中介全包": "Agency package", "找营地/岗位、面试": "Finding camp/job, interviews", "自己投递，免费": "Apply yourself, free", "中介匹配，费用含在总价里": "Agency matches, fee bundled", "Sponsor / DS-2019 / 保险": "Sponsor / DS-2019 / insurance", "只买 sponsorship，参考 $685 起（见赞助商页各家标价）": "Sponsorship only, from ~$685 (see sponsor page)", "含在总价里，明细常不拆开": "Bundled, rarely itemized", "SEVIS 费": "SEVIS fee", "$35，同左": "$35, same", "签证费": "Visa fee", "$185，同左": "$185, same", "自己订，参考 $900 上下浮动大": "Book yourself, ~$900, varies a lot", "自己订或代订": "Self or agency booked", "体检/背景调查/零花": "Medical/background/pocket money", "按实际，参考预留 $300": "Actual cost, budget ~$300", "按实际": "Actual cost", "总价感": "Total feel", "主要花在 sponsor+机票+官方费用": "Mostly sponsor + flights + official fees", "通常比 DIY 高出一截匹配/服务费": "Usually well above DIY by the matching/service fee", "💡 省钱点": "💡 Where you save", "省的是中介匹配费：营地/岗位自己找，sponsor 只买 sponsorship": "You save the agency matching fee: find the camp/job yourself, buy sponsorship only", "多比几家支持 DIY 的 sponsor，费用和包含项（保险、培训）差别不小": "Compare DIY-friendly sponsors — fees and inclusions (insurance, training) vary a lot", "机票面签过后再订，提前关注、避开旺季高价日期": "Book flights after visa approval; watch prices, avoid peak dates", "Camp 包食宿常见，项目期日常开销低": "Camp often includes room & board, so daily costs stay low", "⚠️ 别省错地方": "⚠️ Don't cut the wrong corners", "SEVIS $35、签证费 $185 是官方费用，省不了": "SEVIS $35 and visa $185 are official — no way around them", "保险必须符合 sponsor 要求，别买不符合的便宜保险": "Insurance must meet sponsor rules; cheap non-compliant plans don't count", "没拿到书面 offer、没过面签前，别交大额不可退的钱": "No big non-refundable payments before written offer + visa approval", "凡是承诺包 placed、包下签收费的，基本是坑": "Anyone charging for guaranteed placement/visa is a scam", "去费用计算器算我的总价 →": "Calculate my total →", "看各家 sponsor 标价 →": "See sponsor prices →", "🧳 SWT 岗位避坑": "🧳 SWT pitfalls", "禁区岗位别碰": "Banned jobs", ":家政、需驾照的工作、病人护理、纯佣金销售、以夜班为主的岗位，都不符合 SWT 规则": ": domestic work, driving, patient care, commission-only sales, mainly night shifts — all break SWT rules", "时薪看清": "Check the wage", ":不低于当地/联邦最低工资较高者；问清小费岗的保底和实际工时": ": at least the higher minimum wage; for tipped jobs ask the guaranteed base and real hours", "工时问清": "Check the hours", ":每周多少小时、旺季淡季差多少、加班怎么算；工时太少赚不回机票": ": hours/week, peak vs slow season, overtime; too few hours won't cover flights", "住宿先落实": "Lock housing first", ":雇主提供还是自己找、多少钱、离工作地多远、有没有押金；没住宿别签": ": employer-provided or DIY, cost, distance, deposit; no housing, no signing", "交通算进去": "Count transport", ":偏远地区没车寸步难行，确认班车/步行/骑行可行": ": remote areas need a car — confirm shuttle/walk/bike works", "押金合同": "Deposits & contract", ":任何押金、扣款、提前离职罚则都写进合同再签，口头承诺不算数": ": every deposit, deduction, early-leaving penalty in writing before signing", "第二份工作": "Second jobs", ":须经 sponsor 批准并符合规则，别私自打黑工": ": need sponsor approval and must follow rules — no unauthorized work", "🏕️ Camp 避坑": "🏕️ Camp pitfalls", "岗位对不对类": "Right category?", ":Counselor 是带孩子教活动；厨房/保洁/维护是 support staff 走 SWT，别被混着报": ": Counselor = kids + activities; kitchen/cleaning/maintenance = support staff via SWT", "工资食宿写清": "Pay & board in writing", ":整夏总工资、包不包食宿、休息日怎么安排、培训期算不算钱": ": total summer pay, room & board, days off, paid training?", "营地正规性": "Camp legitimacy", ":查营地官网、ACA 等公开信息；sponsor 审核不过的营地别硬上": ": check the camp's site and ACA info; if the sponsor won't vet it, walk away", "技能别夸大": "Don't oversell skills", ":救生员、马术等专项岗要真会，面试和上岗都会验": ": lifeguard/equestrian roles get tested at interview and on site", "日期对齐": "Dates must align", ":营地起止日期和你的假期、DS-2019 日期要对得上": ": camp dates vs your break and DS-2019 dates", "背景调查": "Background check", ":Camp 必做，材料提前备好，别拖到临出发": ": required for Camp; prepare documents early", "🚩 通用红旗": "🚩 Red flags", "没书面 offer 就催交钱": "Pressured to pay before a written offer", "承诺包下签、包 placed、包赚钱": "Guaranteed visa / placement / earnings", "工资明显高于同类岗位又说不清雇主是谁": "Pay far above similar jobs, employer unclear", "让你用旅游签先入境再说": "'Just enter on a tourist visa first'", "合同不给看、不给副本": "Contract hidden or no copy given", "拿不准就先问 sponsor 是否接受这个营地/岗位，确认后再交钱。": "Unsure? Ask the sponsor if they accept this camp/job before paying anything.", "能不能绕过 sponsor，自己申请 J-1？": "Can I skip the sponsor and apply for J-1 myself?", "不能。J-1 必须通过美国国务院指定的 sponsor，sponsor 审核后发 DS-2019，凭它交 SEVIS 费、面签。DIY 省的是中介匹配费，不是绕过 sponsor。本站不冒充 sponsor。": "No. J-1 requires a designated sponsor who vets you and issues the DS-2019 for SEVIS + interview. DIY saves agency fees, not the sponsor. We are not a sponsor.", "英语要多好？": "How good must my English be?", "能日常交流、面试能讲清自己就行，Camp 带孩子和 SWT 面对顾客都更看重敢开口。用工具箱的 HR 模拟面试练常见问题，提前准备自我介绍视频。": "Conversational is enough if you can present yourself; willingness to speak matters most. Practice with the HR mock interview and prep an intro video.", "年龄和身份有什么要求？": "Age / status requirements?", "Camp Counselor：18 岁以上，学生、青年工作者、教师或有专长者。SWT：境外全日制在读大学生，至少读完一学期，中国学生须入境前落实工作。两个类别最长都是 4 个月。": "Camp Counselor: 18+, student/youth worker/teacher/specialist. SWT: full-time student abroad, 1+ semester, Chinese students pre-placed. Both max 4 months.", "能赚多少钱？": "How much can I earn?", "Camp 包食宿常见，整夏收入常见 $2000+（机构口径，以合同为准）。SWT 工资不低于当地/联邦最低工资较高者，实际收入看时薪和工时。别信包赚钱的宣传，先算清费用明细页的总成本。": "Camp often includes room & board, $2000+/summer common (per contract). SWT pay ≥ higher minimum wage; actual income depends on wage × hours. Ignore earning guarantees — total your costs first.", "被拒签怎么办？": "What if my visa is refused?", "先看拒签原因，材料和回国约束力补强后再考虑重签。面签结果由签证官决定，本站不承诺下签。没过面签前别订不可退机票、别交大额不可退费用。": "Review the refusal reason, strengthen documents and home ties before reapplying. Officers decide; we promise nothing. No non-refundable bookings before approval.", "提前回国 / 中途退出行吗？": "Can I leave early?", "可以，但要提前通知 sponsor 和营地/雇主，按合同处理工资结算。擅自离岗、失联会影响 SEVIS 状态和以后签证。项目正常结束后有 30 天 grace period 旅行，不能工作。": "Yes, but notify sponsor and camp/employer in advance and settle pay per contract. Vanishing hurts SEVIS status and future visas. Normal end = 30-day travel grace, no work.", "212(e) 两年回国要求还适用吗？": "Does the 212(e) two-year rule still apply?", "2024-12-09 Skills List 更新把中国移除，因技能清单受约束的中国 J-1 大多不再受约束；政府资助、医学培训等仍可能受约束，以 DS-2019 和签证标注为准。": "The 2024-12-09 Skills List update removed China, so most Chinese J-1s are no longer subject via the list; government funding/medical training may still apply — check your DS-2019/visa.", "这个网站收费吗？": "Does this site charge?", "纯公益免费，不收费、不卖课、不收中介费。找营地、赞助商分类、匹配、申请管理、工具箱全部免费。费用只发生在你和 sponsor、官方、航空公司之间。": "Free and non-profit: no fees, courses, or agency charges. Everything here is free; costs are only between you, the sponsor, officials and airlines.", "什么时候开始准备？": "When should I start?", "申请季前一年 9 月到次年 3 月为主，6 月初前都可能 placed，越早选择越多。先定类别，再投递拿 offer，最后找 sponsor。": "Main season Sep–Mar before the summer; placement possible into early June. Earlier = more choice. Category first, offer second, sponsor last.", "看 DIY 全流程 →": "See the full DIY guide →", "找营地/岗位 →": "Find camps / jobs →", "加载中…": "Loading…", "改赞助商分类 / 营地数据": "Edit sponsor categories / camp data", "粘贴 JSON 数组保存到后端，保存后全站生效。": "Paste a JSON array; saving applies site-wide.", "保存": "Save", "· 纯公益免费，不收费、不卖课、不收中介费": "· Free & non-profit, no fees or courses", "联系：WhatsApp world.su · 邮箱": "Contact: WhatsApp world.su · Email", "本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。": "Not a sponsor; no visa/placement promises. Fees & policies per sponsor/camp official sites — verify before applying.", "本站独立账号，用户名或邮箱登录，注册用邮箱验证码。": "Standalone account: log in with username or email; sign up with an email code.", "登录": "Log in", "注册": "Sign up", "找回密码": "Forgot password", "发码": "Send code", "重置密码": "Reset password", "快速搜营地/岗位名称，如 Virginia、酒店、游泳…": "Search camp/job, e.g. Virginia, hotel, swimming…", "搜名字/州/技能": "Search name/state/skill", "游泳, 篮球": "swimming, basketball", "营地/岗位/赞助商名字": "Camp/job/sponsor name", "备注": "Notes", "用英文写你的回答": "Write your answer in English", "用户名": "Username", "邮箱": "Email", "邮箱验证码": "Email code", "设密码（至少6位）": "Set password (6+ chars)", "密码": "Password", "新密码": "New password", "官网询价": "Ask on official site", "官网明示 Self-Placed Or Returnee Program": "Official Self-Placed / Returnee Program", "官网明示 Self Placement": "Official Self Placement", "约 €650": "~€650", "self-placement independent，营地需审核": "Self-placement; camp must be vetted", "Self-Placement 明示价": "Published self-placement price", "Self-placement，岗位需 vetting": "Self-placement; job vetting required", "self placement 须 sponsor 审核岗位住宿": "Self-placement; sponsor vets job & housing", "以全包匹配为主，未见 self-placement 说明": "Full-service matching; no self-placement mentioned", "待核实是否接受 self-placement": "Self-placement to verify", "Camp 示例 · 湖畔传统营": "Camp sample · Lakeside traditional", "Camp 示例 · 山地户外营": "Camp sample · Mountain outdoor", "Camp 示例 · 艺术营": "Camp sample · Arts", "SWT 示例 · 度假酒店前台": "SWT sample · Resort front desk", "SWT 示例 · 游乐园运营": "SWT sample · Theme park ops", "SWT 示例 · 营地 Support Staff": "SWT sample · Camp support staff", "游泳": "Swimming", "篮球": "Basketball", "徒步": "Hiking", "攀岩": "Climbing", "音乐": "Music", "美术": "Arts & crafts", "酒店": "Hotel", "英语": "English", "厨房": "Kitchen", "维护": "Maintenance", "零售": "Retail", "整夏 $2000+": "$2000+ / summer", "时薪面议": "Wage negotiable", "包食宿常见": "Room & board often included", "示例数据，投递前去营地官网核实": "Sample data — verify on the camp's site", "示例数据": "Sample data", "示例岗位类型，确认住宿交通": "Sample job type — confirm housing & transport", "示例岗位类型": "Sample job type", "示例：support 走 SWT，须在读大学生": "Sample: support staff via SWT, students only", "没找到符合的营地/岗位": "No matching camps/jobs", "换个州或技能试试，或者清除筛选看全部。": "Try another state/skill, or clear filters.", "清除筛选": "Clear filters", "这个组合下没有赞助商": "No sponsors for this combo", "清除筛选看全部": "Clear filters to see all", "家。": ".", "支持 DIY 的赞助商": "DIY-friendly sponsors", "截止": "Deadline", "状态": "Status", "删除": "Delete", "还没有申请": "No applications yet", "去找营地/岗位或赞助商，点「加入申请」加第一条。": "Find a camp/job or sponsor and add your first application.", "去找营地/岗位": "Find camps / jobs", "先填营地/岗位/赞助商名字": "Enter a camp/job/sponsor name first", "保存中…": "Saving…", "总计约": "Total ~", "简短：学校/专业、技能、带孩子或服务经验、为什么来美国营地。": "Brief: school/major, skills, kids/service experience, why a US camp.", "讲具体经历和热爱，别只说想旅游。": "Specific experience and passion, not just travel.", "先倾听安抚、陪伴活动、必要时找主管。": "Listen, comfort, join activities, escalate to a supervisor if needed.", "列 2-3 个能带活动的技能，举例。": "List 2–3 activities you can lead, with examples.", "参考：": "Sample: ", "只有管理员能看。": "Admins only.", "已保存。": "Saved.", "当前显示": "Showing", "条（共": "of", "条，示例数据已标注）": "total, samples marked)", "共": "Total", "家，其中": "sponsors,", "家官网明示支持 DIY。当前显示": "officially DIY-friendly. Showing", "家": "sponsors", "加入申请": "Add to applications", "一键联系": "Contact", "官网申请": "Official site", "复制邮件模板": "Copy email template", "想去美国营地吗？先做 1 分钟选营诊断吧 🏕️": "Want a US camp? Try the 1-minute match check 🏕️", "自己找营地、自己拿 Offer，省掉中介匹配费！": "Find your own camp & offer — skip agency fees!", "赞助商分好了：支持 DIY 的在绿色标签里哦": "Sponsors sorted: DIY-friendly ones wear the green badge", "SWT 选岗先看避坑页，别踩押金和工时的坑": "Check SWT pitfalls first — deposits and hours bite", "拿到 Offer 后找支持 DIY 的 sponsor 办 DS-2019": "After your offer, a DIY-friendly sponsor issues the DS-2019", "纯公益免费，放心用，有问题点页脚联系方式": "Free & non-profit — contact in the footer", "技能选得准，匹配才准，游泳篮球都算数！": "Pick skills well and matches get sharp — swimming & basketball count!", "上一张": "Previous", "下一张": "Next", "像素点阵美国国旗": "Pixel US flag", "美国夏令营湖边小木屋与独木舟": "US summer camp lake cabin and canoe", "营员夜晚围篝火": "Campers around a campfire", "Camp Counselor 带营员户外活动": "Camp counselor leading outdoor activity", "SWT 度假酒店泳池岗位": "SWT resort pool job", "SWT 游乐园过山车": "SWT theme park coaster"},keys=Object.keys(D).sort(function(a,b){return b.length-a.length});
+var D={"自己找营地，自己拿 Offer": "Find your own camp, get your own offer", "自己找营地，": "Find your own camp,", "自己拿 Offer": "get your own offer", "纯公益 · 免费": "Non-profit · Free", "纯公益免费": "free & non-profit", "纯公益": "Non-profit", "首页": "Home", "找营地/岗位": "Find Camps / Jobs", "找营地 / 岗位": "Find Camps / Jobs", "赞助商目录 · DIY 分类": "Sponsor Directory · DIY", "赞助商": "Sponsors", "智能匹配": "Smart Match", "我的申请": "My Applications", "我的收藏": "My Favorites", "收藏": "Save", "已收藏": "Saved", "取消收藏": "Remove", "还没收藏": "No favorites yet", "登录后收藏按账号保存，换设备也在。": "Favorites are saved to your account after login.", "工具箱": "Toolbox", "DIY指南": "DIY Guide", "DIY 全流程指南": "DIY Step-by-Step Guide", "费用明细": "Costs", "选岗避坑": "Avoid Pitfalls", "常见问题": "FAQ", "管理员面板": "Admin Panel", "管理员": "Admin", "登录 / 注册": "Log in / Sign up", "省掉中介匹配费": "Skip agency placement fees", "1分钟选营匹配诊断": "1-minute camp match check", "看哪些赞助商支持 DIY": "See DIY-friendly sponsors", "搜索": "Search", "数据源": "Data sources", "赞助商收录（家）": "Sponsors listed", "官网明示支持 DIY（家）": "Officially DIY-friendly", "营地/岗位条目（示例已标注）": "Camp/job listings (samples marked)", "功能页面与工具": "Pages & tools", "第1步：选你的技能（最多3个）": "Step 1: Pick your skills (max 3)", "第2步：选偏好": "Step 2: Preferences", "第3步：出推荐结果": "Step 3: Get recommendations", "SWT 岗位": "SWT Jobs", "全部州": "All states", "全部类别": "All types", "全部技能": "All skills", "全部": "All", "18+ 带孩子教活动，包食宿常见，整夏收入常见 $2000+。": "Ages 18+, lead kids' activities; room & board often included, $2000+ per summer is common.", "在读大学生，季节工 + 旅行，中国学生须入境前落实工作。": "For enrolled university students: seasonal work + travel; Chinese students must be pre-placed.", "DIY 三步，别搞反顺序": "DIY in 3 steps — in this order", "1. 自己投": "1. Apply yourself", "筛营地/岗位，发英文邮件+简历+视频，面试拿书面 offer。": "Filter camps/jobs, send email + resume + video, interview, get a written offer.", "2. 找 Sponsor": "2. Find a sponsor", "选接受 self-placement 的 sponsor，只买 sponsorship / DS-2019 / 保险。": "Pick a sponsor that accepts self-placement; buy only sponsorship / DS-2019 / insurance.", "3. 面签出发": "3. Visa interview & go", "SEVIS $35 + 签证费 $185，面签过后再订机票。项目后 30 天只能旅行。": "SEVIS $35 + visa fee $185; book flights after approval. 30 days of travel after the program, no work.", "本站不冒充 sponsor，不承诺下签或 placed。营地数据每天查、有变化才更新。": "We are not a sponsor and never promise a visa or placement. Data is checked daily and updated when it changes.", "选岗避坑：SWT 禁家政、需驾照、病人护理、纯佣金、夜班为主；先确认住宿和交通再签 offer。": "SWT bans: domestic work, driving jobs, patient care, commission-only, mainly night shifts. Confirm housing & transport before signing.", "✅ 支持 DIY": "✅ DIY-friendly", "只做全包": "Full-service only", "待核实": "To verify", "你想走哪条？": "Which path?", "SWT（在读大学生）": "SWT (enrolled students)", "技能/偏好（逗号分隔，如 游泳,篮球,酒店）": "Skills/preferences (comma separated)", "英语水平": "English level", "能日常交流": "Conversational", "流利": "Fluent", "一般": "Basic", "给我推荐": "Recommend for me", "想投": "Want to apply", "已投递": "Applied", "面试中": "Interviewing", "拿到Offer": "Offer received", "已拒/放弃": "Rejected / dropped", "新增申请": "Add application", "费用计算器（USD）": "Cost calculator (USD)", "Sponsor 费": "Sponsor fee", "机票": "Flights", "其他（体检/背景/零花）": "Other (medical/background/pocket money)", "SEVIS $35 + 签证 $185 固定计入。": "SEVIS $35 + visa $185 included.", "DIY 时间线清单": "DIY timeline", "9-12月：定类别，筛营地/岗位，备简历+自我介绍视频": "Sep–Dec: choose path, shortlist camps/jobs, prepare resume + intro video", "12-3月：投递面试，拿书面 offer": "Dec–Mar: apply, interview, get written offer", "拿 offer 后：找支持 DIY 的 sponsor，交材料等 DS-2019": "After offer: find a DIY-friendly sponsor, submit docs, wait for DS-2019", "交 SEVIS、填 DS-160、面签": "Pay SEVIS, fill DS-160, visa interview", "面签过：买机票、保险、背景调查/体检": "After approval: flights, insurance, background check/medical", "入境后向 sponsor 报到，SEVIS check-in": "Check in with sponsor after arrival (SEVIS)", "HR 模拟面试（英文）": "HR mock interview (English)", "提交打分": "Submit & score","英文投递邮件生成器": "English application email generator","你的英文名": "Your English name","目标营地/岗位/赞助商": "Target camp / job / sponsor","技能（英文）": "Skills (in English)","开始日期": "Start date","结束日期": "End date","经历一句话（英文，选填）": "Experience in one sentence (English, optional)","生成邮件": "Generate email","复制邮件": "Copy email","生成的英文邮件在这里": "Your generated email appears here","收入估算器": "Income estimator","时薪（USD）": "Hourly wage (USD)","每周工时": "Hours per week","工作周数": "Weeks of work","项目总费用（USD）": "Total program cost (USD)","每周住宿（USD，包食宿填0）": "Weekly housing (USD, 0 if included)","倒计时 / 关键日期": "Countdown / key dates","拿 offer 目标日": "Offer target date","面签日": "Visa interview date","出发日": "Departure date","面签模拟问答（英文）": "Visa interview mock Q&A (English)","清单工具（可勾选，自动保存）": "Checklists (tick & auto-save)","准备中": "Preparing","已拒绝": "Rejected","拿到offer": "Offer received","编辑申请": "Edit application","编辑": "Edit","保存修改": "Save changes","取消编辑": "Cancel edit","总申请": "Total applications","营地/岗位/赞助商名称": "Camp / job / sponsor name","日期/截止": "Date / deadline","官网链接": "Official website link","https:// 官网申请链接（选填）": "https:// official application link (optional)","搜索名称/备注": "Search name / notes","全部状态": "All statuses","全部类型": "All types","最近更新": "Recently updated","日期最近": "Deadline soonest","按名称": "By name","先登录再管理申请": "Log in to manage applications","先登录再看收藏": "Log in to see favorites","登录后申请按账号保存，换设备也在，不会掉。": "Applications are saved to your account after login.","已登录，申请按账号保存，换设备也在。": "Signed in — applications saved to your account.","未登录：登录后申请按账号保存。": "Not signed in: log in to save applications to your account.","已登录，收藏按账号保存，换设备也在。": "Signed in — favorites saved to your account.","未登录：登录后收藏按账号保存。": "Not signed in: log in to save favorites to your account.","没有符合条件的申请": "No matching applications","没有符合条件的收藏": "No matching favorites","换个关键词或清除筛选试试。": "Try another keyword or clear filters.","看赞助商": "See sponsors","收藏总数": "Total favorites","营地": "Camps","SWT岗位": "SWT jobs","搜索收藏": "Search favorites","转为申请": "Convert to application","收藏于": "Saved on","还没有收藏": "No favorites yet","去找营地/岗位或赞助商，点 ☆ 收藏。": "Find a camp/job or sponsor and tap ☆ to save it.","准备中、已投递、面试中、拿到offer、已拒绝，全程跟踪进度。": "Track preparing, applied, interviewing, offer and rejected.","收藏的营地、岗位、赞助商都在这里，可一键转为申请。": "All your saved camps, jobs and sponsors — convert to an application in one tap.","打开我的申请": "Open My Applications","打开我的收藏": "Open My Favorites","类型": "Type","名称": "Name","地图找岗": "Map Job Finder", "下一题": "Next question", "看参考答法": "See sample answer", "DIY 不是绕过 sponsor，而是": "DIY doesn't bypass the sponsor — you", "自己找营地/岗位拿 offer，再找接受 self-placement 的 sponsor 只买 sponsorship / DS-2019 / 保险": "find your own camp/job and offer, then buy only sponsorship / DS-2019 / insurance from a self-placement sponsor", "，省掉中介匹配费。J-1 必须通过美国国务院指定的 sponsor 才能申请，自己办不了 DS-2019。": ", skipping agency fees. J-1 requires a State Department-designated sponsor; you can't issue your own DS-2019.", "🏕️ Camp Counselor 适合谁": "🏕️ Who Camp Counselor fits", "18 岁以上，学生、青年工作者、教师或有专长者": "18+, students, youth workers, teachers or specialists", "在夏令营带孩子、教活动（游泳、球类、手工、音乐等）": "Lead kids and teach activities (swimming, sports, crafts, music…)", "最长 4 个月，须提前落实营地，过面试、推荐和背景调查": "Up to 4 months; camp secured in advance, interview, references, background check", "不能做厨房、保洁、行政——那是 support staff，走 SWT 类别": "No kitchen/cleaning/admin — that's support staff under SWT", "包食宿常见，工资与美国同岗相同，整夏收入常见 $2000+（机构口径）": "Room & board often included; same pay as US staff; $2000+/summer common", "🧳 SWT 适合谁": "🧳 Who SWT fits", "境外全日制在读大学生，至少读完一学期": "Full-time university students abroad, at least one semester done", "暑假季节性工作，最长 4 个月；中国学生须入境前落实工作（pre-placed）": "Summer seasonal work up to 4 months; Chinese students must be pre-placed", "工作须与美国人有接触，工资不低于当地/联邦最低工资较高者": "Job must involve contact with Americans; pay at least the higher of state/federal minimum wage", "营地厨房/维护/保洁等 support staff 也走 SWT，须在读大学生": "Camp support staff (kitchen/maintenance/cleaning) also goes via SWT, students only", "一步步来，别搞反顺序": "Step by step, in order", "定类别": "Choose your category", "先分清走 Camp Counselor 还是 SWT。身份不符合别硬凑：不是在读大学生走不了 SWT；只想做厨房保洁走不了 Counselor。": "Camp Counselor or SWT first. Not a student? No SWT. Only want kitchen/cleaning? Not Counselor.", "自己找营地 / 岗位": "Find your own camp / job", "Camp：按州、营地类型（住宿营、日营、体育/艺术/水上专项营等）、你的技能和日期筛。SWT：按岗位类型、时薪、工时、住宿、城市筛。用本站「找营地/岗位」和「智能匹配」先缩小范围，申请季前一年 9 月到次年 3 月为主，越早选择越多。": "Camp: filter by state, camp type, skills, dates. SWT: by job type, wage, hours, housing, city. Use Find + Smart Match here; season runs Sep–Mar, earlier = more choice.", "投递 + 面试拿 Offer": "Apply + interview for an offer", "发英文邮件 + 简历 + 自我介绍视频。营地/雇主面试通过后，拿到": "Send English email + resume + intro video. After passing the interview, get a", "书面 offer / 合同": "written offer / contract", "再往下走，口头答应不算。合同里确认工资、工时、食宿、起止日期。": "before moving on — verbal promises don't count. Confirm pay, hours, room & board, dates in the contract.", "选支持 DIY 的 Sponsor": "Pick a DIY-friendly sponsor", "拿着 offer 找接受 self-placement 的 sponsor，sponsor 会审核营地/雇主是否合规（job vetting），通过后发 DS-2019。用本站「赞助商」页筛选 ✅ 支持 DIY 的，一键联系确认当年费用和材料要求。": "Take your offer to a self-placement sponsor; they vet the camp/employer, then issue the DS-2019. Filter ✅ DIY-friendly sponsors here and contact them for current fees/docs.", "交 SEVIS 费 + 填 DS-160": "Pay SEVIS + DS-160", "拿到 DS-2019 后交 SEVIS 费（SWT / Camp Counselor 为 $35），填 DS-160，预约面签，签证费 $185。": "With DS-2019 in hand: SEVIS fee $35 (SWT/Camp), DS-160, book interview, visa fee $185.", "面签": "Visa interview", "带齐材料去使领馆面签，讲清项目内容、回国计划。面签结果由签证官决定，任何人承诺包过都是假的。": "Bring all documents; explain the program and your return plan. The officer decides — anyone promising approval is lying.", "出发前准备": "Before departure", "面签过后再订机票。买好保险（sponsor 一般要求或包含），做背景调查/体检（按营地和 sponsor 要求），入境不早于 DS-2019 开始前 30 天。": "Book flights only after approval. Insurance, background check/medical as required; enter no earlier than 30 days before DS-2019 start.", "入境报到 + 工作 + 旅行": "Arrive, work, travel", "入境后按 sponsor 要求报到、做 SEVIS check-in。项目结束后有 30 天 grace period 可以旅行，但不能工作。": "Check in with your sponsor on arrival. After the program: 30-day grace period for travel, no work.", "材料清单（参考，以 sponsor 要求为准）": "Document checklist (sponsor's list wins)", "护照（有效期覆盖项目期）": "Passport (valid through program)", "英文简历 + 自我介绍视频": "English resume + intro video", "营地/雇主书面 offer 或合同": "Written camp/employer offer or contract", "在读证明（SWT 必备）/ 学历或专长证明（Camp）": "Enrollment proof (SWT) / education or specialty proof (Camp)", "推荐信（Camp 常见要求）": "Reference letters (common for Camp)", "背景调查、体检报告（按要求）": "Background check, medical report (as required)", "DS-2019、SEVIS 缴费收据、DS-160 确认页、面签预约单": "DS-2019, SEVIS receipt, DS-160 confirmation, interview appointment", "保险单、机票行程（面签后订）": "Insurance policy, flight itinerary (book after approval)", "本站纯公益免费，不冒充 sponsor，不承诺下签或 placed。": "Non-profit and free. Not a sponsor; no visa/placement promises.", "以下为参考数字，": "Reference figures only,", "以 sponsor / 营地官网当年公布为准": "check the sponsor/camp's current official prices", "，投递前自行核实。用工具箱里的费用计算器可以按你的情况算总价。": ". Verify before applying; use the Toolbox calculator for your total.", "DIY vs 中介全包，怎么省": "DIY vs agency full-service", "项目": "Item", "DIY（自己找）": "DIY (self-found)", "中介全包": "Agency package", "找营地/岗位、面试": "Finding camp/job, interviews", "自己投递，免费": "Apply yourself, free", "中介匹配，费用含在总价里": "Agency matches, fee bundled", "Sponsor / DS-2019 / 保险": "Sponsor / DS-2019 / insurance", "只买 sponsorship，参考 $685 起（见赞助商页各家标价）": "Sponsorship only, from ~$685 (see sponsor page)", "含在总价里，明细常不拆开": "Bundled, rarely itemized", "SEVIS 费": "SEVIS fee", "$35，同左": "$35, same", "签证费": "Visa fee", "$185，同左": "$185, same", "自己订，参考 $900 上下浮动大": "Book yourself, ~$900, varies a lot", "自己订或代订": "Self or agency booked", "体检/背景调查/零花": "Medical/background/pocket money", "按实际，参考预留 $300": "Actual cost, budget ~$300", "按实际": "Actual cost", "总价感": "Total feel", "主要花在 sponsor+机票+官方费用": "Mostly sponsor + flights + official fees", "通常比 DIY 高出一截匹配/服务费": "Usually well above DIY by the matching/service fee", "💡 省钱点": "💡 Where you save", "省的是中介匹配费：营地/岗位自己找，sponsor 只买 sponsorship": "You save the agency matching fee: find the camp/job yourself, buy sponsorship only", "多比几家支持 DIY 的 sponsor，费用和包含项（保险、培训）差别不小": "Compare DIY-friendly sponsors — fees and inclusions (insurance, training) vary a lot", "机票面签过后再订，提前关注、避开旺季高价日期": "Book flights after visa approval; watch prices, avoid peak dates", "Camp 包食宿常见，项目期日常开销低": "Camp often includes room & board, so daily costs stay low", "⚠️ 别省错地方": "⚠️ Don't cut the wrong corners", "SEVIS $35、签证费 $185 是官方费用，省不了": "SEVIS $35 and visa $185 are official — no way around them", "保险必须符合 sponsor 要求，别买不符合的便宜保险": "Insurance must meet sponsor rules; cheap non-compliant plans don't count", "没拿到书面 offer、没过面签前，别交大额不可退的钱": "No big non-refundable payments before written offer + visa approval", "凡是承诺包 placed、包下签收费的，基本是坑": "Anyone charging for guaranteed placement/visa is a scam", "去费用计算器算我的总价 →": "Calculate my total →", "看各家 sponsor 标价 →": "See sponsor prices →", "🧳 SWT 岗位避坑": "🧳 SWT pitfalls", "禁区岗位别碰": "Banned jobs", ":家政、需驾照的工作、病人护理、纯佣金销售、以夜班为主的岗位，都不符合 SWT 规则": ": domestic work, driving, patient care, commission-only sales, mainly night shifts — all break SWT rules", "时薪看清": "Check the wage", ":不低于当地/联邦最低工资较高者；问清小费岗的保底和实际工时": ": at least the higher minimum wage; for tipped jobs ask the guaranteed base and real hours", "工时问清": "Check the hours", ":每周多少小时、旺季淡季差多少、加班怎么算；工时太少赚不回机票": ": hours/week, peak vs slow season, overtime; too few hours won't cover flights", "住宿先落实": "Lock housing first", ":雇主提供还是自己找、多少钱、离工作地多远、有没有押金；没住宿别签": ": employer-provided or DIY, cost, distance, deposit; no housing, no signing", "交通算进去": "Count transport", ":偏远地区没车寸步难行，确认班车/步行/骑行可行": ": remote areas need a car — confirm shuttle/walk/bike works", "押金合同": "Deposits & contract", ":任何押金、扣款、提前离职罚则都写进合同再签，口头承诺不算数": ": every deposit, deduction, early-leaving penalty in writing before signing", "第二份工作": "Second jobs", ":须经 sponsor 批准并符合规则，别私自打黑工": ": need sponsor approval and must follow rules — no unauthorized work", "🏕️ Camp 避坑": "🏕️ Camp pitfalls", "岗位对不对类": "Right category?", ":Counselor 是带孩子教活动；厨房/保洁/维护是 support staff 走 SWT，别被混着报": ": Counselor = kids + activities; kitchen/cleaning/maintenance = support staff via SWT", "工资食宿写清": "Pay & board in writing", ":整夏总工资、包不包食宿、休息日怎么安排、培训期算不算钱": ": total summer pay, room & board, days off, paid training?", "营地正规性": "Camp legitimacy", ":查营地官网、ACA 等公开信息；sponsor 审核不过的营地别硬上": ": check the camp's site and ACA info; if the sponsor won't vet it, walk away", "技能别夸大": "Don't oversell skills", ":救生员、马术等专项岗要真会，面试和上岗都会验": ": lifeguard/equestrian roles get tested at interview and on site", "日期对齐": "Dates must align", ":营地起止日期和你的假期、DS-2019 日期要对得上": ": camp dates vs your break and DS-2019 dates", "背景调查": "Background check", ":Camp 必做，材料提前备好，别拖到临出发": ": required for Camp; prepare documents early", "🚩 通用红旗": "🚩 Red flags", "没书面 offer 就催交钱": "Pressured to pay before a written offer", "承诺包下签、包 placed、包赚钱": "Guaranteed visa / placement / earnings", "工资明显高于同类岗位又说不清雇主是谁": "Pay far above similar jobs, employer unclear", "让你用旅游签先入境再说": "'Just enter on a tourist visa first'", "合同不给看、不给副本": "Contract hidden or no copy given", "拿不准就先问 sponsor 是否接受这个营地/岗位，确认后再交钱。": "Unsure? Ask the sponsor if they accept this camp/job before paying anything.", "能不能绕过 sponsor，自己申请 J-1？": "Can I skip the sponsor and apply for J-1 myself?", "不能。J-1 必须通过美国国务院指定的 sponsor，sponsor 审核后发 DS-2019，凭它交 SEVIS 费、面签。DIY 省的是中介匹配费，不是绕过 sponsor。本站不冒充 sponsor。": "No. J-1 requires a designated sponsor who vets you and issues the DS-2019 for SEVIS + interview. DIY saves agency fees, not the sponsor. We are not a sponsor.", "英语要多好？": "How good must my English be?", "能日常交流、面试能讲清自己就行，Camp 带孩子和 SWT 面对顾客都更看重敢开口。用工具箱的 HR 模拟面试练常见问题，提前准备自我介绍视频。": "Conversational is enough if you can present yourself; willingness to speak matters most. Practice with the HR mock interview and prep an intro video.", "年龄和身份有什么要求？": "Age / status requirements?", "Camp Counselor：18 岁以上，学生、青年工作者、教师或有专长者。SWT：境外全日制在读大学生，至少读完一学期，中国学生须入境前落实工作。两个类别最长都是 4 个月。": "Camp Counselor: 18+, student/youth worker/teacher/specialist. SWT: full-time student abroad, 1+ semester, Chinese students pre-placed. Both max 4 months.", "能赚多少钱？": "How much can I earn?", "Camp 包食宿常见，整夏收入常见 $2000+（机构口径，以合同为准）。SWT 工资不低于当地/联邦最低工资较高者，实际收入看时薪和工时。别信包赚钱的宣传，先算清费用明细页的总成本。": "Camp often includes room & board, $2000+/summer common (per contract). SWT pay ≥ higher minimum wage; actual income depends on wage × hours. Ignore earning guarantees — total your costs first.", "被拒签怎么办？": "What if my visa is refused?", "先看拒签原因，材料和回国约束力补强后再考虑重签。面签结果由签证官决定，本站不承诺下签。没过面签前别订不可退机票、别交大额不可退费用。": "Review the refusal reason, strengthen documents and home ties before reapplying. Officers decide; we promise nothing. No non-refundable bookings before approval.", "提前回国 / 中途退出行吗？": "Can I leave early?", "可以，但要提前通知 sponsor 和营地/雇主，按合同处理工资结算。擅自离岗、失联会影响 SEVIS 状态和以后签证。项目正常结束后有 30 天 grace period 旅行，不能工作。": "Yes, but notify sponsor and camp/employer in advance and settle pay per contract. Vanishing hurts SEVIS status and future visas. Normal end = 30-day travel grace, no work.", "212(e) 两年回国要求还适用吗？": "Does the 212(e) two-year rule still apply?", "2024-12-09 Skills List 更新把中国移除，因技能清单受约束的中国 J-1 大多不再受约束；政府资助、医学培训等仍可能受约束，以 DS-2019 和签证标注为准。": "The 2024-12-09 Skills List update removed China, so most Chinese J-1s are no longer subject via the list; government funding/medical training may still apply — check your DS-2019/visa.", "这个网站收费吗？": "Does this site charge?", "纯公益免费，不收费、不卖课、不收中介费。找营地、赞助商分类、匹配、申请管理、工具箱全部免费。费用只发生在你和 sponsor、官方、航空公司之间。": "Free and non-profit: no fees, courses, or agency charges. Everything here is free; costs are only between you, the sponsor, officials and airlines.", "什么时候开始准备？": "When should I start?", "申请季前一年 9 月到次年 3 月为主，6 月初前都可能 placed，越早选择越多。先定类别，再投递拿 offer，最后找 sponsor。": "Main season Sep–Mar before the summer; placement possible into early June. Earlier = more choice. Category first, offer second, sponsor last.", "看 DIY 全流程 →": "See the full DIY guide →", "找营地/岗位 →": "Find camps / jobs →", "加载中…": "Loading…", "改赞助商分类 / 营地数据": "Edit sponsor categories / camp data", "粘贴 JSON 数组保存到后端，保存后全站生效。": "Paste a JSON array; saving applies site-wide.", "保存": "Save", "· 纯公益免费，不收费、不卖课、不收中介费": "· Free & non-profit, no fees or courses", "联系：WhatsApp world.su · 邮箱": "Contact: WhatsApp world.su · Email", "本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。": "Not a sponsor; no visa/placement promises. Fees & policies per sponsor/camp official sites — verify before applying.", "本站独立账号，用户名或邮箱登录，注册用邮箱验证码。": "Standalone account: log in with username or email; sign up with an email code.", "登录": "Log in", "注册": "Sign up", "找回密码": "Forgot password", "发码": "Send code", "重置密码": "Reset password", "快速搜营地/岗位名称，如 Virginia、酒店、游泳…": "Search camp/job, e.g. Virginia, hotel, swimming…", "搜名字/州/技能": "Search name/state/skill", "游泳, 篮球": "swimming, basketball", "营地/岗位/赞助商名字": "Camp/job/sponsor name", "备注": "Notes", "用英文写你的回答": "Write your answer in English", "用户名": "Username", "邮箱": "Email", "邮箱验证码": "Email code", "设密码（至少6位）": "Set password (6+ chars)", "密码": "Password", "新密码": "New password", "官网询价": "Ask on official site", "官网明示 Self-Placed Or Returnee Program": "Official Self-Placed / Returnee Program", "官网明示 Self Placement": "Official Self Placement", "约 €650": "~€650", "self-placement independent，营地需审核": "Self-placement; camp must be vetted", "Self-Placement 明示价": "Published self-placement price", "Self-placement，岗位需 vetting": "Self-placement; job vetting required", "self placement 须 sponsor 审核岗位住宿": "Self-placement; sponsor vets job & housing", "以全包匹配为主，未见 self-placement 说明": "Full-service matching; no self-placement mentioned", "待核实是否接受 self-placement": "Self-placement to verify", "Camp 示例 · 湖畔传统营": "Camp sample · Lakeside traditional", "Camp 示例 · 山地户外营": "Camp sample · Mountain outdoor", "Camp 示例 · 艺术营": "Camp sample · Arts", "SWT 示例 · 度假酒店前台": "SWT sample · Resort front desk", "SWT 示例 · 游乐园运营": "SWT sample · Theme park ops", "SWT 示例 · 营地 Support Staff": "SWT sample · Camp support staff", "游泳": "Swimming", "篮球": "Basketball", "徒步": "Hiking", "攀岩": "Climbing", "音乐": "Music", "美术": "Arts & crafts", "酒店": "Hotel", "英语": "English", "厨房": "Kitchen", "维护": "Maintenance", "零售": "Retail", "整夏 $2000+": "$2000+ / summer", "时薪面议": "Wage negotiable", "包食宿常见": "Room & board often included", "示例数据，投递前去营地官网核实": "Sample data — verify on the camp's site", "示例数据": "Sample data", "示例岗位类型，确认住宿交通": "Sample job type — confirm housing & transport", "示例岗位类型": "Sample job type", "示例：support 走 SWT，须在读大学生": "Sample: support staff via SWT, students only", "没找到符合的营地/岗位": "No matching camps/jobs", "换个州或技能试试，或者清除筛选看全部。": "Try another state/skill, or clear filters.", "清除筛选": "Clear filters", "这个组合下没有赞助商": "No sponsors for this combo", "清除筛选看全部": "Clear filters to see all", "家。": ".", "支持 DIY 的赞助商": "DIY-friendly sponsors", "截止": "Deadline", "状态": "Status", "删除": "Delete", "还没有申请": "No applications yet", "去找营地/岗位或赞助商，点「加入申请」加第一条。": "Find a camp/job or sponsor and add your first application.", "去找营地/岗位": "Find camps / jobs", "先填营地/岗位/赞助商名字": "Enter a camp/job/sponsor name first", "保存中…": "Saving…", "总计约": "Total ~", "简短：学校/专业、技能、带孩子或服务经验、为什么来美国营地。": "Brief: school/major, skills, kids/service experience, why a US camp.", "讲具体经历和热爱，别只说想旅游。": "Specific experience and passion, not just travel.", "先倾听安抚、陪伴活动、必要时找主管。": "Listen, comfort, join activities, escalate to a supervisor if needed.", "列 2-3 个能带活动的技能，举例。": "List 2–3 activities you can lead, with examples.", "参考：": "Sample: ", "只有管理员能看。": "Admins only.", "已保存。": "Saved.", "当前显示": "Showing", "条（共": "of", "条，示例数据已标注）": "total, samples marked)", "共": "Total", "家，其中": "sponsors,", "家官网明示支持 DIY。当前显示": "officially DIY-friendly. Showing", "家": "sponsors", "加入申请": "Add to applications", "一键联系": "Contact", "官网申请": "Official site", "复制邮件模板": "Copy email template", "想去美国营地吗？先做 1 分钟选营诊断吧 🏕️": "Want a US camp? Try the 1-minute match check 🏕️", "自己找营地、自己拿 Offer，省掉中介匹配费！": "Find your own camp & offer — skip agency fees!", "赞助商分好了：支持 DIY 的在绿色标签里哦": "Sponsors sorted: DIY-friendly ones wear the green badge", "SWT 选岗先看避坑页，别踩押金和工时的坑": "Check SWT pitfalls first — deposits and hours bite", "拿到 Offer 后找支持 DIY 的 sponsor 办 DS-2019": "After your offer, a DIY-friendly sponsor issues the DS-2019", "纯公益免费，放心用，有问题点页脚联系方式": "Free & non-profit — contact in the footer", "技能选得准，匹配才准，游泳篮球都算数！": "Pick skills well and matches get sharp — swimming & basketball count!", "上一张": "Previous", "下一张": "Next", "像素点阵美国国旗": "Pixel US flag", "美国夏令营湖边小木屋与独木舟": "US summer camp lake cabin and canoe", "营员夜晚围篝火": "Campers around a campfire", "Camp Counselor 带营员户外活动": "Camp counselor leading outdoor activity", "SWT 度假酒店泳池岗位": "SWT resort pool job", "SWT 游乐园过山车": "SWT theme park coaster"},keys=Object.keys(D).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('camp-lang')||((navigator.languages&&navigator.languages[0]||navigator.language||'zh').toLowerCase().indexOf('zh')===0?'zh':'en');
 var orig=new WeakMap(),origAttr=new WeakMap();
 function tr(t){if(lang==='zh')return t;var out=t;for(var i=0;i<keys.length;i++){if(out.indexOf(keys[i])>-1)out=out.split(keys[i]).join(D[keys[i]])}return out}
@@ -405,7 +516,7 @@ setTimeout(()=>document.querySelectorAll('.reveal').forEach(el=>el.classList.add
 ['campList','sponsorList'].forEach(id=>{const el=document.getElementById(id);
 if(el&&!el.children.length)el.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';});
 
-(function(){try{const q=JSON.parse(localStorage.getItem('camp_quickadd')||'null');if(q&&document.getElementById('aTitle')){document.getElementById('aTitle').value=q.title;document.getElementById('aKind').value=q.kind==='sponsor'?'sponsor':q.kind;localStorage.removeItem('camp_quickadd');}}catch(e){}})();
+applyQuickAdd();
 
 if(document.getElementById('adminOut')&&!(typeof me!=='undefined'&&me&&me.isAdmin))document.getElementById('adminOut').textContent='只有管理员能看。';
 
@@ -419,16 +530,39 @@ async function loadFavs(){
  renderCamps();renderSponsors();renderFavList();
 }
 function renderFavList(){if(!$('favList'))return;
- if($('favHint'))$('favHint').textContent=me?'登录后收藏按账号保存，换设备也在。':'登录后收藏按账号保存，换设备也在。';
+ if($('favHint'))$('favHint').textContent=me?'已登录，收藏按账号保存，换设备也在。':'未登录：登录后收藏按账号保存。';
  const list=[...FAVS.values()];
- $('favList').innerHTML=!me?'<div class="empty"><h3>还没收藏</h3><p class="muted">登录后收藏按账号保存，换设备也在。</p><button class="btn primary" onclick="location.href=\'account.html\'">登录 / 注册</button></div>'
- :list.length?list.map(f=>`<div class="card"><div class="app-row"><b>${esc(f.title)}</b>
+ const kc=k=>list.filter(f=>f.kind===k).length;
+ if($('favStats'))$('favStats').innerHTML=me?'<div class="stat"><b>'+list.length+'</b><span>收藏总数</span></div>'
+  +'<div class="stat"><b>'+kc('camp')+'</b><span>营地</span></div>'
+  +'<div class="stat"><b>'+kc('swt')+'</b><span>SWT岗位</span></div>'
+  +'<div class="stat"><b>'+kc('sponsor')+'</b><span>赞助商</span></div>':'';
+ if(!me){$('favList').innerHTML='<div class="empty"><h3>先登录再看收藏</h3><p class="muted">登录后收藏按账号保存，换设备也在。</p><button class="btn primary" onclick="location.href=\'account.html\'">登录 / 注册</button></div>';return;}
+ const q=($('favSearch')?$('favSearch').value:'').trim().toLowerCase();
+ const fk=$('favFilterKind')?$('favFilterKind').value:'';
+ const shown=list.filter(f=>(!fk||f.kind===fk)&&(!q||(f.title+' '+(f.meta||'')).toLowerCase().includes(q)));
+ if(!list.length){$('favList').innerHTML='<div class="empty"><h3>还没有收藏</h3><p class="muted">去找营地/岗位或赞助商，点 ☆ 收藏。</p><button class="btn primary" onclick="go(\'find\')">去找营地/岗位</button> <button class="btn" onclick="go(\'sponsors\')">看赞助商</button></div>';return;}
+ if(!shown.length){$('favList').innerHTML='<div class="empty"><h3>没有符合条件的收藏</h3><p class="muted">换个关键词或清除筛选试试。</p><button class="btn primary" onclick="clearFavFilters()">清除筛选</button></div>';return;}
+ $('favList').innerHTML=shown.map(f=>`<div class="card"><div class="app-row"><b>${esc(f.title)}</b>
  <span class="badge">${f.kind==='sponsor'?'赞助商':f.kind==='camp'?'Camp Counselor':'SWT'}</span>
- ${f.meta?'<span class="muted">'+esc(f.meta)+'</span>':''}<span style="flex:1"></span>
+ ${f.meta?'<span class="muted">'+esc(f.meta)+'</span>':''}
+ ${f.created_at?'<span class="muted">收藏于 '+new Date(f.created_at*1000).toLocaleDateString()+'</span>':''}<span style="flex:1"></span>
  ${f.url?`<a class="btn primary" href="${esc(f.url)}" target="_blank" rel="noopener">官网申请 ↗</a>`:''}
- <button class="btn fav-btn on" data-fav-kind="${f.kind}" data-fav-key="${esc(f.item_key)}">★ 取消收藏</button></div></div>`).join('')
- :'<div class="empty"><h3>还没收藏</h3><p class="muted">去找营地/岗位或赞助商，点 ☆ 收藏。</p><button class="btn primary" onclick="go(\'find\')">去找营地/岗位</button></div>';
+ <button class="btn" data-fav-toapp="1" data-fav-kind2="${esc(f.kind)}" data-fav-key2="${esc(f.item_key)}">转为申请</button>
+ <button class="btn fav-btn on" data-fav-kind="${esc(f.kind)}" data-fav-key="${esc(f.item_key)}">★ 取消收藏</button></div></div>`).join('');
 }
+function clearFavFilters(){['favSearch','favFilterKind'].forEach(id=>{if($(id))$(id).value='';});renderFavList();}
+async function favToApp(kind,key){
+ const f=FAVS.get(favId(kind,key));if(!f)return;
+ try{
+  const apps=(await api('/api/applications')).applications||[];
+  if(apps.some(a=>a.title===f.title)){alert('这条已经在我的申请里了');location.href='applications.html';return;}
+  await api('/api/applications',{method:'POST',body:{title:f.title,kind:f.kind,status:'准备中',note:f.meta||'',deadline:'',url:f.url||''}});
+  alert('已加入我的申请');location.href='applications.html';
+ }catch(e){alert(e.message);}
+}
+['favSearch','favFilterKind'].forEach(id=>{if($(id))$(id).addEventListener('input',renderFavList);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fav-toapp]');if(b)favToApp(b.dataset.favKind2,b.dataset.favKey2);});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-fav-kind]');if(!b)return;
  if(!me||!token){alert('登录后才能收藏，收藏按账号保存不会掉。');location.href='account.html';return;}
@@ -462,3 +596,261 @@ document.addEventListener('click',async e=>{
 })();
 
 ;(function(){try{var m={sponsors:(typeof SPONSORS!=='undefined'?SPONSORS.length:null),diy:(typeof SPONSORS!=='undefined'?SPONSORS.filter(function(x){return x.diy==='diy'||/支持DIY|明示/.test(x.tag||'')}).length:null),camps:(typeof CAMPS!=='undefined'?CAMPS.length:null)};document.querySelectorAll('[data-stat]').forEach(function(el){var v=m[el.getAttribute('data-stat')];if(v!=null&&v>0)el.setAttribute('data-count',v)});}catch(e){}})();
+
+/* ===== 工具箱+指南补充功能 ===== */
+function t2(zh,en){return (window.__campLang&&window.__campLang()==='en')?en:zh;}
+/* 1. 英文投递邮件生成器 */
+function genEmail(){
+ const name=($('eName').value||'').trim()||'[Your Name]',kind=$('eKind').value,
+ target=($('eTarget').value||'').trim(),skills=($('eSkills').value||'').trim(),
+ start=$('eStart').value,end=$('eEnd').value,exp=($('eExp').value||'').trim();
+ const role=kind==='camp'?'Camp Counselor':kind==='swt'?'Summer Work Travel':'Self-Placement Sponsorship';
+ const dates=(start&&end)?`I am available from ${start} to ${end}. `:'I am available for the full summer season. ';
+ const body=kind==='sponsor'
+ ?`Subject: J-1 Self-Placement Sponsorship Inquiry — ${name}\n\nHello${target?' '+target+' team':''},\n\nI am ${name} from China. I have secured / am securing my own ${'placement'} for summer 2027 and I am looking for a J-1 sponsor that accepts self-placement.\n\n${exp?exp+'\n\n':''}${dates}Could you please share your self-placement fees, what is included (insurance, SEVIS, training), required documents, and the next steps?\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n${name}`
+ :`Subject: J-1 ${role} Application — ${name}\n\nHello${target?' '+target+' team':''},\n\nI am ${name} from China, applying for the J-1 ${role} program for summer 2027.${skills?` My skills include ${skills}.`:''}\n\n${exp?exp+'\n\n':''}${dates}I would love to join your team. My resume and introduction video are attached, and I am happy to interview at your convenience.\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n${name}`;
+ $('eOut').value=body;
+ try{localStorage.setItem('camp_email_form',JSON.stringify({name:$('eName').value,kind,target,skills,start,end,exp}));}catch(e){}
+}
+function copyEmail(){if(!$('eOut').value)genEmail();
+ navigator.clipboard.writeText($('eOut').value).then(()=>{$('eCopyBtn').textContent=t2('已复制','Copied');
+ setTimeout(()=>$('eCopyBtn').textContent=t2('复制邮件','Copy email'),1500);});}
+(function(){try{const f=JSON.parse(localStorage.getItem('camp_email_form')||'null');
+ if(f&&$('eName')){$('eName').value=f.name||'';$('eKind').value=f.kind||'camp';$('eTarget').value=f.target||'';
+ $('eSkills').value=f.skills||'';$('eStart').value=f.start||'';$('eEnd').value=f.end||'';$('eExp').value=f.exp||'';}}catch(e){}})();
+/* 5. 收入估算器 */
+function calcIncome(){if(!$('iOut'))return;
+ const wage=+$('iWage').value||0,hours=+$('iHours').value||0,weeks=+$('iWeeks').value||0,
+ cost=+$('iCost').value||0,housing=+$('iHousing').value||0;
+ const gross=wage*hours*weeks,net=gross-cost-housing*weeks;
+ $('iOut').innerHTML='<b>'+t2('预计总收入','Estimated gross')+': $'+gross.toLocaleString()+'</b><br>'
+ +t2('扣掉项目费用和住宿后约','After program costs & housing, about')+': <b style="color:'+(net>=0?'#22c55e':'#dc2626')+'">$'+net.toLocaleString()+'</b><br>'
+ +'<span class="muted">'+t2('未扣税和小费差异，Camp 包食宿时住宿填 0。','Before tax/tips variance. Enter 0 housing if room & board included.')+'</span>';
+ try{localStorage.setItem('camp_income',JSON.stringify({wage,hours,weeks,cost,housing}));}catch(e){}
+}
+(function(){try{const f=JSON.parse(localStorage.getItem('camp_income')||'null');
+ if(f&&$('iWage')){$('iWage').value=f.wage;$('iHours').value=f.hours;$('iWeeks').value=f.weeks;$('iCost').value=f.cost;$('iHousing').value=f.housing;}}catch(e){}
+ ['iWage','iHours','iWeeks','iCost','iHousing'].forEach(id=>{if($(id))$(id).addEventListener('input',calcIncome);});
+ calcIncome();})();
+/* 6. 倒计时/关键日期 */
+function renderCountdown(){if(!$('cdOut'))return;
+ const today=new Date();today.setHours(0,0,0,0);
+ const rows=[['cdOffer','拿 offer 目标日','Offer target date'],['cdInterview','面签日','Visa interview'],['cdDepart','出发日','Departure']];
+ const save={};
+ $('cdOut').innerHTML=rows.map(([id,zh,en])=>{const v=$(id).value;save[id]=v;
+  if(!v)return '<p>'+t2(zh,en)+': <span class="muted">'+t2('未设置','not set')+'</span></p>';
+  const d=Math.round((new Date(v+'T00:00:00')-today)/86400000);
+  return '<p>'+t2(zh,en)+' '+v+': <b>'+(d>0?t2('还有 '+d+' 天',d+' days to go'):d===0?t2('就是今天！','today!'):t2('已过 '+(-d)+' 天',(-d)+' days ago'))+'</b></p>';}).join('')
+ +'<p class="muted">'+t2('提醒：入境不早于 DS-2019 开始日前 30 天；面签过后再订机票。','Reminder: enter no earlier than 30 days before DS-2019 start; book flights after visa approval.')+'</p>';
+ try{localStorage.setItem('camp_countdown',JSON.stringify(save));}catch(e){}
+}
+(function(){try{const f=JSON.parse(localStorage.getItem('camp_countdown')||'null');
+ if(f)['cdOffer','cdInterview','cdDepart'].forEach(id=>{if($(id)&&f[id])$(id).value=f[id];});}catch(e){}
+ ['cdOffer','cdInterview','cdDepart'].forEach(id=>{if($(id))$(id).addEventListener('input',renderCountdown);});
+ renderCountdown();})();
+/* 4. 面签模拟问答（复用 HR 打分） */
+const VISA=[
+{q:'Why do you want to go to the United States?',h:'讲清项目内容、营地/岗位、文化交流，别说想移民或打工赚钱。',he:'Explain the program, camp/job and cultural exchange — never immigration or just making money.',
+s:'I am joining the J-1 Camp Counselor program this summer. I will work at a summer camp in Maine, teaching swimming and basketball to children. I want to experience American camp culture, improve my English, and share Chinese culture with campers. After the program, I will return to China to finish my studies.',
+k:[['项目类别','program','j-1|camp counselor|summer work travel|exchange'],['工作内容','job duties','teach|work at|children|camp|hotel|restaurant'],['文化交流','exchange','culture|english|experience|share'],['回国计划','return plan','return|back to china|finish my studies|university']],
+p:[['目的明确','clear purpose','program|summer'],['具体地点/岗位','place/job','maine|camp|hotel'],['交流动机','exchange motive','culture|learn'],['回国收尾','return closing','return|after the program']]},
+{q:'What will you do at the camp / job?',h:'具体岗位、带什么活动、工时食宿。',he:'Specific role, activities, hours, room and board.',
+s:'I will be a camp counselor at Camp Takajo in Maine. I will live with a group of campers, teach swimming and basketball, and help with evening activities. The camp provides room and board, and I will work from mid-June to mid-August. My sponsor has already reviewed the camp and issued my DS-2019.',
+k:[['岗位名称','role','counselor|worker|server|lifeguard|front desk'],['具体职责','duties','teach|help|live with|serve|activities'],['时间','dates','june|august|weeks|summer'],['食宿/sponsor','board/sponsor','room and board|sponsor|ds-2019|housing']],
+p:[['营地/雇主名','camp/employer name','camp|hotel|resort'],['职责例子','duty examples','swimming|basketball|guests'],['日期','dates','june|august'],['材料齐全','documents','ds-2019|sponsor']]},
+{q:'Who is paying for your trip?',h:'谁出钱、费用构成、已付什么。',he:'Who pays, cost breakdown, what is already paid.',
+s:'My parents are supporting me, and I also saved money from part-time work. The sponsor fee, SEVIS fee and visa fee are already paid. The camp provides room and board during the program, so my main remaining cost is the flight, which I will book after the visa is approved. I also have enough savings for personal expenses.',
+k:[['出资人','who pays','parents|family|myself|savings'],['已付费用','paid fees','sponsor fee|sevis|visa fee|paid'],['食宿','room/board','room and board|housing|meals'],['机票安排','flights','flight|book|after']],
+p:[['资金来源','funding source','parents|savings'],['费用明细','breakdown','fee|sevis'],['在美开销','US expenses','room and board|personal'],['不依赖打工','not relying on work','already paid|savings']]},
+{q:'Do you have family in the United States?',h:'如实回答，有就说清关系，没有就明确说没有。',he:'Answer honestly; if none, say so clearly.',
+s:'No, I do not have any family members living in the United States. My parents and my younger sister all live in Nanjing, China. I am going only for the summer exchange program, and I will come back home after it ends to continue my university studies.',
+k:[['明确回答','clear answer','no|yes|do not have'],['家人所在地','family location','parents|china|live in'],['出行目的','purpose','exchange program|summer'],['回国','return','come back|return|studies']],
+p:[['直接回答','direct','no,|yes,'],['家庭情况','family','parents|sister|brother'],['目的','purpose','program'],['约束力','ties','university|studies|home']]},
+{q:'What are your plans after the program?',h:'回国继续学业/工作、30天旅行期规则。',he:'Return to studies/work; mention the 30-day travel grace correctly.',
+s:'After the program ends in August, I may travel for a short time during the 30-day grace period, but I will not work during that time. Then I will return to China before my fall semester starts. I still have two years of university to finish, and I plan to become a PE teacher after graduation.',
+k:[['项目结束','program end','after the program|august|ends'],['旅行期规则','grace period','30-day|grace period|travel|not work'],['回国时间','return timing','return to china|semester|before'],['学业/职业计划','study/career','university|graduate|teacher|studies']],
+p:[['时间线','timeline','august|fall'],['守规则','rules','not work|grace'],['回国','return','china'],['长远计划','future plan','teacher|graduation|finish']]},
+{q:'Why should I approve your visa?',h:'材料齐全、目的真实、回国约束力强。',he:'Complete documents, genuine purpose, strong home ties.',
+s:'My purpose is clear and genuine: a summer exchange program with a confirmed camp and sponsor. All my documents are ready, including my DS-2019, SEVIS receipt and camp contract. I am a full-time university student in China with two years left, my family is there, and I will return home after the program. Thank you for your consideration.',
+k:[['目的真实','genuine purpose','purpose|exchange|confirmed'],['材料齐全','documents','ds-2019|sevis|contract|documents'],['回国约束','home ties','student|family|return'],['礼貌结尾','polite close','thank you|consideration']],
+p:[['确认的岗位','confirmed placement','camp|sponsor'],['材料清单','doc list','ds-2019|receipt'],['学生身份','student status','university|student'],['回国承诺','return','return home']]}];
+let visaI=0,visaLast=null;
+function visaShow(){if(!$('visaQ'))return;$('visaQ').textContent='Q'+(visaI+1)+'/'+VISA.length+': '+VISA[visaI].q;
+ if($('visaHintOut'))$('visaHintOut').textContent='';if($('visaScoreOut'))$('visaScoreOut').innerHTML='';visaLast=null;}
+function visaNext(){visaI=(visaI+1)%VISA.length;if($('visaA'))$('visaA').value='';visaShow();if($('visaA'))$('visaA').focus();}
+function visaHint(){if($('visaHintOut'))$('visaHintOut').innerHTML='<b>'+t2('参考答法','Sample answer')+':</b> '+esc(VISA[visaI].s)+'<br><span class="muted">'+esc(t2(VISA[visaI].h,VISA[visaI].he))+'</span>';}
+function visaSubmit(){const r=hrScore($('visaA')?$('visaA').value:'',visaI,VISA);visaLast=r;hrRender(r,'visaScoreOut');
+ if(r.empty&&$('visaA'))$('visaA').focus();}
+if($('visaQ'))visaShow();
+/* 2/3/7/8. 可勾选清单（本地保存） */
+const CHECKLISTS={
+resume:{title:['简历 + 自我介绍视频清单','Resume + intro video checklist'],items:[
+ ['英文简历一页纸：教育、技能、带孩子/服务经验、证书','One-page English resume: education, skills, kids/service experience, certificates'],
+ ['技能写具体：游泳/球类/手工等能带活动的项目','Specific activity skills: swimming, sports, crafts you can lead'],
+ ['证书扫描件：救生员、急救、教练等（如有）','Certificate scans: lifeguard, first aid, coaching (if any)'],
+ ['自我介绍视频 1-2 分钟：露脸、微笑、讲清技能和动机','Intro video 1-2 min: face camera, smile, skills and motivation'],
+ ['视频里展示一项技能（游泳/球类/手工片段）','Show one skill in the video (swimming/sports/crafts clip)'],
+ ['推荐信 1-2 封（老师/教练/雇主）','1-2 reference letters (teacher/coach/employer)'],
+ ['护照有效期覆盖项目期，扫描件备好','Passport valid through the program, scan ready'],
+ ['在读证明英文版（SWT 必备）','English enrollment proof (required for SWT)']]},
+visa:{title:['DS-160 / 面签材料清单','DS-160 / visa interview checklist'],items:[
+ ['DS-2019 原件（sponsor 寄发，核对姓名生日）','Original DS-2019 (check name and birth date)'],
+ ['SEVIS 费 $35 缴费收据','SEVIS fee $35 receipt'],
+ ['DS-160 确认页（条形码清晰）','DS-160 confirmation page (barcode clear)'],
+ ['面签预约确认单','Visa interview appointment confirmation'],
+ ['护照原件 + 旧护照（如有美签记录）','Passport + old passports with US visas'],
+ ['签证费 $185 已缴凭证','Visa fee $185 payment proof'],
+ ['营地/雇主书面 offer 或合同','Written camp/employer offer or contract'],
+ ['在读证明 / 学历证明','Enrollment / education proof'],
+ ['资金证明（存款/父母支持信）','Proof of funds (savings / parent support letter)'],
+ ['回国约束力材料：学业计划、家庭情况','Home-ties evidence: study plan, family situation'],
+ ['面签模拟练过：目的、岗位、费用、回国计划','Practiced interview: purpose, job, costs, return plan']]},
+arrival:{title:['入境后清单','After-arrival checklist'],items:[
+ ['入境后按 sponsor 要求报到，SEVIS check-in（通常 3 天内）','Report to sponsor and SEVIS check-in (usually within 3 days)'],
+ ['确认住址、电话更新给 sponsor','Update address and phone with your sponsor'],
+ ['申请 SSN 社安号（入境约 10 天后、SEVIS 已激活再去）','Apply for SSN (about 10 days after entry, SEVIS active)'],
+ ['办美国银行卡，工资直存','Open a US bank account for direct deposit'],
+ ['确认保险生效范围和就医流程','Confirm insurance coverage and how to see a doctor'],
+ ['保存 sponsor 紧急电话和营地/雇主联系方式','Save sponsor emergency line and camp/employer contacts'],
+ ['第二份工作先经 sponsor 批准，别私自打工','Second job needs sponsor approval first'],
+ ['项目结束 30 天 grace period 只能旅行不能工作','30-day grace period: travel only, no work'],
+ ['回国后报税：J-1 填 8843 表，有收入再填 1040-NR','Tax after return: Form 8843, plus 1040-NR if you earned income']]},
+packing:{title:['行李清单','Packing checklist'],items:[
+ ['护照、DS-2019、offer 合同（随身，不托运）','Passport, DS-2019, offer contract (carry-on)'],
+ ['少量美元现金 + 可境外用的银行卡','Some USD cash + a card that works abroad'],
+ ['转换插头（美标）+ 充电线','US plug adapter + charging cables'],
+ ['泳衣、运动鞋、速干衣（Camp 必备）','Swimsuit, sneakers, quick-dry clothes (Camp essentials)'],
+ ['防晒霜、驱蚊液、常用药','Sunscreen, insect repellent, basic medicine'],
+ ['薄外套 + 雨衣（营地早晚凉）','Light jacket + raincoat (cool camp mornings)'],
+ ['洗漱用品、毛巾、床品确认营地是否提供','Toiletries, towel; check if camp provides bedding'],
+ ['中国小礼物（给营员/同事）','Small gifts from China for campers/coworkers'],
+ ['行李牌写英文姓名、营地地址、电话','Luggage tag with English name, camp address, phone']]}
+};
+function checkState(){try{return JSON.parse(localStorage.getItem('camp_checks')||'{}')}catch(e){return{}}}
+function renderChecklists(){
+ const st=checkState();
+ Object.keys(CHECKLISTS).forEach(key=>{
+  const el=$('check-'+key);if(!el)return;const g=CHECKLISTS[key];
+  const done=g.items.filter((_,i)=>st[key+'-'+i]).length;
+  el.innerHTML='<h3>'+esc(t2(g.title[0],g.title[1]))+' <span class="badge">'+done+'/'+g.items.length+'</span></h3>'
+  +'<div style="height:8px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+(g.items.length?done/g.items.length*100:0)+'%;background:#22c55e"></div></div>'
+  +g.items.map((it,i)=>'<label class="check-row"><input type="checkbox" data-check="'+key+'-'+i+'" '+(st[key+'-'+i]?'checked':'')+'> <span>'+esc(t2(it[0],it[1]))+'</span></label>').join('')
+  +'<button class="btn" onclick="resetChecklist(\''+key+'\')">'+t2('重置清单','Reset list')+'</button>';
+ });
+}
+function resetChecklist(key){const st=checkState();
+ Object.keys(st).forEach(k=>{if(k.startsWith(key+'-'))delete st[k];});
+ localStorage.setItem('camp_checks',JSON.stringify(st));renderChecklists();}
+document.addEventListener('change',e=>{const b=e.target.closest('[data-check]');if(!b)return;
+ const st=checkState();st[b.dataset.check]=b.checked;
+ localStorage.setItem('camp_checks',JSON.stringify(st));renderChecklists();});
+renderChecklists();
+if($('langBtn'))$('langBtn').addEventListener('click',()=>setTimeout(()=>{renderChecklists();renderCountdown();calcIncome();
+ if(visaLast)hrRender(visaLast,'visaScoreOut');if($('visaHintOut')&&$('visaHintOut').textContent)visaHint();},120));
+
+/* ===== 地图找岗：城镇级坐标（已核实城镇，精确地址以官网为准） ===== */
+const CAMP_GEO={
+'Camp Takajo':['Naples, ME',43.9717,-70.6097],'Camp Laurel':['Readfield, ME',44.3878,-69.9667],
+'Camp Vega':['Fayette, ME',44.4089,-70.0342],'Camp Walden':['Denmark, ME',43.9703,-70.8033],
+'Camp Echo Lake':['Warrensburg, NY',43.4967,-73.7749],'Camp Greylock':['Becket, MA',42.3320,-73.0829],
+'Camp Jewell YMCA':['Colebrook, CT',42.0014,-73.0844],'Camp Wayne for Girls':['Preston Park, PA',41.8811,-75.3564],
+'Camp Wayne for Boys':['Preston Park, PA',41.8811,-75.3564],'Camp Starlight':['Starlight, PA',41.9050,-75.3314],
+'Camp Laurel South':['Casco, ME',44.0067,-70.5228],'Camp Fernwood':['Poland, ME',44.0606,-70.3936],
+'Camp Olympia':['Trinity, TX',30.9456,-95.3756],'Camp Waziyatah':['Waterford, ME',44.1814,-70.7178],
+'Camp Canadensis':['Canadensis, PA',41.1930,-75.2517],'YMCA Camp Gorham':['Eagle Bay, NY',43.7685,-74.8168],
+'Camp Horseshoe':['Rhinelander, WI',45.6443,-89.4300],'Camp Echo':['Burlingham, NY',41.5900,-74.3825],
+'Westgate Resorts':['Gatlinburg, TN',35.7219,-83.4993],
+'Xanterra Collection - Yellowstone National Park Lodges':['Yellowstone National Park, WY',44.5979,-110.5612],
+'Mt Rainier Guest Services':['Paradise, WA',46.7862,-121.7354],
+'Aramark - Yosemite National Park':['Yosemite Village, CA',37.7469,-119.5842],
+'Grand Teton Lodge Company':['Moran, WY',43.8417,-110.5070],'Cedar Point':['Sandusky, OH',41.4467,-82.7092],
+'Kings Island':['Mason, OH',39.3580,-84.3118],"Morey's Piers":['Wildwood, NJ',38.9907,-74.8240],
+'Hersheypark':['Hershey, PA',40.2784,-76.6512],'Mohonk Mountain House':['New Paltz, NY',41.7481,-74.0850],
+'The Greenbrier':['White Sulphur Springs, WV',37.7939,-80.3036],'Shore Lodge':['McCall, ID',44.9108,-116.1031]};
+let mapHandle=null,mapLayer=null,mapCenter=null;
+function haversineMi(a,b){const R=3958.8,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;
+ const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
+ return 2*R*Math.asin(Math.sqrt(x));}
+function mapItems(){return CAMPS.filter(c=>CAMP_GEO[c.name]).map(c=>{const g=CAMP_GEO[c.name];
+ return {...c,town:g[0],lat:g[1],lng:g[2]};});}
+function renderMapPage(){
+ if(!$('mapList'))return;
+ const q=($('mapQ').value||'').trim().toLowerCase(),kind=$('mapKind').value,radius=+$('mapRadius').value||0;
+ let items=mapItems().filter(c=>!kind||c.kind===kind);
+ /* 搜索中心：先按城镇/州名匹配定中心，再按半径筛 */
+ mapCenter=null;
+ if(q){const hit=mapItems().find(c=>c.town.toLowerCase().includes(q)||c.state.toLowerCase()===q||c.state.toLowerCase().includes(q))
+   ||mapItems().find(c=>c.name.toLowerCase().includes(q));
+  if(hit)mapCenter=[hit.lat,hit.lng];}
+ if(q&&!radius)items=items.filter(c=>(c.name+' '+c.town+' '+c.state+' '+c.skills.join(' ')).toLowerCase().includes(q));
+ if(mapCenter)items=items.map(c=>({...c,dist:haversineMi(mapCenter,[c.lat,c.lng])})).sort((a,b)=>a.dist-b.dist);
+ if(radius&&mapCenter)items=items.filter(c=>c.dist<=radius);
+ if($('mapCount'))$('mapCount').textContent=t2('当前显示 '+items.length+' 条（共 '+mapItems().length+' 条，城镇级坐标）',
+   'Showing '+items.length+' of '+mapItems().length+' (town-level coordinates)')
+  +(q&&!mapCenter?t2('，没找到这个小镇/州，换个关键词试试',', town/state not found, try another keyword'):'');
+ $('mapList').innerHTML=items.length?items.map((c,i)=>`<div class="card map-row" data-map-row="${i}">
+  <span class="badge ${c.sample?'sample':'diy'}">${c.sample?t2('示例','Sample'):'✅ '+t2('已核实','Verified')}</span>
+  <span class="badge">${c.kind==='camp'?'Camp Counselor':'SWT'}</span>
+  <h3>${i+1}. ${esc(c.name)}</h3>
+  <p>📍 ${esc(c.town)} · ${esc(c.state)}${c.dist!=null?' · '+c.dist.toFixed(1)+' mi':''}<br>
+  ${c.skills.map(esc).join(' / ')}<br>${esc(c.pay)}${c.dates?'<br>📅 '+esc(c.dates):''}</p>
+  <p class="muted">${t2('城镇级坐标，精确地址以官网为准','Town-level coordinates; exact address per official site')}</p>
+  ${c.url?`<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener">${t2('官网招聘页','Official jobs page')} ↗</a>`:''}
+  ${favBtn(c.kind,c.name)}</div>`).join('')
+ :'<div class="empty"><h3>'+t2('这个范围内没有营地/岗位','No camps/jobs in this range')+'</h3><p class="muted">'
+  +t2('放大半径或换个小镇/州名试试。','Widen the radius or try another town/state.')+'</p></div>';
+ const el=$('mapEl');if(!el)return;
+ const rows=[...document.querySelectorAll('[data-map-row]')];
+ const fallback=()=>{if(mapHandle&&mapHandle.remove)try{mapHandle.remove();}catch(e){}mapHandle=null;mapLayer=null;
+  el.innerHTML='<img src="assets/map-fallback.png" alt="'+t2('美国营地岗位分布静态地图','Static map of camp/job locations')+'" style="width:100%;height:100%;object-fit:cover;display:block">'
+  +'<div style="position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#17301f;border-radius:12px;padding:8px 12px;font-size:13px;max-width:90%">'
+  +t2('交互地图加载不了，先看静态分布图；左侧列表照常可用。','Interactive map unavailable — static overview shown; the list still works.')
+  +' © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>';};
+ if(!items.length){fallback();return;}
+ ensureLeaflet(ok=>{
+  if(!ok||!window.L){fallback();return;}
+  try{
+   if(!mapHandle){el.innerHTML='';mapHandle=L.map(el,{scrollWheelZoom:true}).setView([39.8,-98.6],4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(mapHandle);
+    mapLayer=L.layerGroup().addTo(mapHandle);}
+   mapLayer.clearLayers();
+   const markers=items.map((c,i)=>{
+    const icon=L.divIcon({className:'',html:'<div class="pin" data-pin="'+i+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    const m=L.marker([c.lat,c.lng],{icon,title:c.name}).addTo(mapLayer);
+    m.bindPopup('<b>'+esc(c.name)+'</b><br>📍 '+esc(c.town)+' · '+esc(c.state)
+     +(c.dist!=null?'<br>'+c.dist.toFixed(1)+' mi':'')
+     +'<br>'+esc(c.kind==='camp'?'Camp Counselor':'SWT')+' · '+c.skills.map(esc).join(' / ')
+     +'<br>'+esc(c.pay)+(c.url?'<br><a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+t2('官网招聘页','Official jobs page')+' ↗</a>':''));
+    m.on('click',()=>{rows.forEach(r=>r.classList.remove('on','map-selected'));
+     const row=rows[i];if(row){row.classList.add('on','map-selected');row.scrollIntoView({behavior:'smooth',block:'nearest'});}});
+    return m;});
+   if(radius&&mapCenter)L.circle(mapCenter,{radius:radius*1609.344,color:'#14532d',weight:2,fillOpacity:.08}).addTo(mapLayer);
+   rows.forEach((row,i)=>{row.onclick=e=>{if(e.target.closest('a,button'))return;
+     rows.forEach(r=>r.classList.remove('on','map-selected'));row.classList.add('on','map-selected');
+     mapHandle.flyTo([items[i].lat,items[i].lng],Math.max(mapHandle.getZoom(),9));
+     setTimeout(()=>markers[i].openPopup(),450);};});
+   if(mapCenter&&radius){const dLa=radius/69,dLo=radius/(69*Math.cos(mapCenter[0]*Math.PI/180));mapHandle.fitBounds([[mapCenter[0]-dLa,mapCenter[1]-dLo],[mapCenter[0]+dLa,mapCenter[1]+dLo]]);}
+   else if(mapCenter)mapHandle.flyTo(mapCenter,8);
+   else if(items.length>1)mapHandle.fitBounds(L.latLngBounds(items.map(c=>[c.lat,c.lng])).pad(.12));
+   else mapHandle.flyTo([items[0].lat,items[0].lng],9);
+   setTimeout(()=>mapHandle&&mapHandle.invalidateSize(),60);
+  }catch(e){fallback();}
+ });
+}
+let leafletState=0,leafletQueue=[];
+function ensureLeaflet(cb){
+ if(window.L)return cb(true);
+ leafletQueue.push(cb);if(leafletState)return;leafletState=1;
+ const srcs=['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
+ const done=ok=>{leafletState=0;const q=leafletQueue;leafletQueue=[];q.forEach(f=>f(ok));};
+ const load=i=>{if(i>=srcs.length)return done(false);
+  const sc=document.createElement('script');sc.src=srcs[i];
+  sc.onload=()=>window.L?done(true):load(i+1);sc.onerror=()=>load(i+1);
+  document.head.appendChild(sc);};
+ load(0);
+}
+if($('mapList')){
+ ['mapQ','mapKind','mapRadius'].forEach(id=>$(id).addEventListener('input',renderMapPage));
+ renderMapPage();
+ if($('langBtn'))$('langBtn').addEventListener('click',()=>setTimeout(renderMapPage,120));
+}

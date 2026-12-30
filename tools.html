@@ -4,7 +4,7 @@
 <meta name="description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
 <link rel="stylesheet" href="common.css"></head>
 <body>
-<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="match.html#apps" class="">我的申请</a><a data-p="favs" href="match.html#favs" class="">我的收藏</a><a data-p="tools" href="tools.html" class="on">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
+<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="applications.html" class="">我的申请</a><a data-p="favs" href="favorites.html" class="">我的收藏</a><a data-p="tools" href="tools.html" class="on">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
 <main><section class="page on" id="page-tools"><h2>工具箱</h2><div class="grid">
 <div class="card"><h3>费用计算器（USD）</h3>
 <label>Sponsor 费</label><input id="cSponsor" type="number" value="685">
@@ -18,7 +18,34 @@
 <div class="card"><h3>HR 模拟面试（英文）</h3><p id="hrQ"></p>
 <textarea id="hrA" rows="5" placeholder="用英文写你的回答"></textarea>
 <button class="btn primary" onclick="hrSubmit()">提交打分</button> <button class="btn" onclick="hrHint()">看参考答法</button> <button class="btn" onclick="hrNext()">下一题</button>
-<div id="hrScoreOut" aria-live="polite"></div><p id="hrHintOut"></p></div>
+<div id="hrScoreOut" aria-live="polite"></div><p id="hrHintOut"></p><div id="hrReport"></div></div>
+<div class="card"><h3>英文投递邮件生成器</h3>
+<label>你的英文名</label><input id="eName" placeholder="Li Wei">
+<div class="filters"><span><label>类型</label><select id="eKind"><option value="camp">Camp</option><option value="swt">SWT</option><option value="sponsor">赞助商</option></select></span>
+<span><label>目标营地/岗位/赞助商</label><input id="eTarget" placeholder="Camp Takajo"></span></div>
+<label>技能（英文）</label><input id="eSkills" placeholder="swimming, basketball, arts and crafts">
+<div class="filters"><span><label>开始日期</label><input id="eStart" type="date"></span>
+<span><label>结束日期</label><input id="eEnd" type="date"></span></div>
+<label>经历一句话（英文，选填）</label><input id="eExp" placeholder="Last summer I taught swimming to children aged 8-12.">
+<button class="btn primary" onclick="genEmail()">生成邮件</button>
+<button class="btn" id="eCopyBtn" onclick="copyEmail()">复制邮件</button>
+<textarea id="eOut" rows="10" placeholder="生成的英文邮件在这里"></textarea></div>
+<div class="card"><h3>收入估算器</h3>
+<label>时薪（USD）</label><input id="iWage" type="number" value="15">
+<label>每周工时</label><input id="iHours" type="number" value="35">
+<label>工作周数</label><input id="iWeeks" type="number" value="12">
+<label>项目总费用（USD）</label><input id="iCost" type="number" value="2105">
+<label>每周住宿（USD，包食宿填0）</label><input id="iHousing" type="number" value="0">
+<p id="iOut"></p></div>
+<div class="card"><h3>倒计时 / 关键日期</h3>
+<label>拿 offer 目标日</label><input id="cdOffer" type="date">
+<label>面签日</label><input id="cdInterview" type="date">
+<label>出发日</label><input id="cdDepart" type="date">
+<div id="cdOut"></div></div>
+<div class="card"><h3>面签模拟问答（英文）</h3><p id="visaQ"></p>
+<textarea id="visaA" rows="5" placeholder="用英文写你的回答"></textarea>
+<button class="btn primary" onclick="visaSubmit()">提交打分</button> <button class="btn" onclick="visaHint()">看参考答法</button> <button class="btn" onclick="visaNext()">下一题</button>
+<div id="visaScoreOut" aria-live="polite"></div><p id="visaHintOut"></p></div>
 </div></section>
 </main>
 <footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>

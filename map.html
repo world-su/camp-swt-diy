@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地图找岗 · Camp SWT DIY</title>
+<meta name="description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'"></head>
+<body>
+<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="applications.html" class="">我的申请</a><a data-p="favs" href="favorites.html" class="">我的收藏</a><a data-p="tools" href="tools.html" class="">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
+<main><section class="page on" id="page-map"><h2>地图找岗</h2>
+<p class="muted">30 个真实营地/岗位按城镇打点，点标记或左侧卡片联动。坐标为城镇级，精确地址以官网为准。</p>
+<div class="card"><div class="filters">
+<input id="mapQ" placeholder="搜小镇/州名，如 Naples、Maine、Ohio">
+<select id="mapKind"><option value="">全部类型</option><option value="camp">Camp</option><option value="swt">SWT</option></select>
+<select id="mapRadius"><option value="0">半径：全部</option><option value="1">1 英里</option><option value="3">3 英里</option><option value="5">5 英里</option><option value="25">25 英里</option><option value="100">100 英里</option></select>
+</div><p id="mapCount" class="muted"></p></div>
+<div class="map-layout"><div id="mapList"></div><div id="mapEl" aria-label="营地岗位地图"></div></div>
+</section>
+</main>
+<footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
+<p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>
+<p>本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。</p></footer>
+<button id="toTop" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script src="common.js"></script>
+<script src="https://l2d.8845.top/loads.js"></script>
+</body></html>

@@ -4,19 +4,16 @@
 <meta name="description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
 <link rel="stylesheet" href="common.css"></head>
 <body>
-<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="on">智能匹配</a><a data-p="apps" href="match.html#apps" class="">我的申请</a><a data-p="favs" href="match.html#favs" class="">我的收藏</a><a data-p="tools" href="tools.html" class="">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
+<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="on">智能匹配</a><a data-p="apps" href="applications.html" class="">我的申请</a><a data-p="favs" href="favorites.html" class="">我的收藏</a><a data-p="tools" href="tools.html" class="">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
 <main><section class="page on" id="page-match"><h2>智能匹配</h2><div class="card">
 <label>你想走哪条？</label><select id="mKind"><option value="camp">Camp Counselor（18+）</option><option value="swt">SWT（在读大学生）</option></select>
 <label>技能/偏好（逗号分隔，如 游泳,篮球,酒店）</label><input id="mSkills" placeholder="游泳, 篮球">
 <label>英语水平</label><select id="mEng"><option>能日常交流</option><option>流利</option><option>一般</option></select>
 <button class="btn primary" onclick="doMatch()">给我推荐</button><div id="matchOut"></div></div></section>
-<section class="page on" id="page-apps"><h2>我的申请</h2><p id="appHint"></p><div class="card">
-<input id="aTitle" placeholder="营地/岗位/赞助商名字"><div class="filters">
-<select id="aKind"><option value="camp">Camp</option><option value="swt">SWT</option><option value="sponsor">赞助商</option></select>
-<select id="aStatus"><option>想投</option><option>已投递</option><option>面试中</option><option>拿到Offer</option><option>已拒/放弃</option></select>
-<input id="aDeadline" type="date"></div><input id="aNote" placeholder="备注">
-<button class="btn primary" onclick="addApp(event)">新增申请</button></div><div id="appList"></div></section>
-<section class="page on" id="page-favs"><h2>我的收藏</h2><p id="favHint" class="muted"></p><div id="favList"></div></section>
+<div class="grid entry-grid">
+<div class="card"><h3>📋 我的申请</h3><p class="muted">准备中、已投递、面试中、拿到offer、已拒绝，全程跟踪进度。</p><a class="btn primary" href="applications.html">打开我的申请</a></div>
+<div class="card"><h3>★ 我的收藏</h3><p class="muted">收藏的营地、岗位、赞助商都在这里，可一键转为申请。</p><a class="btn primary" href="favorites.html">打开我的收藏</a></div>
+</div>
 </main>
 <footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
 <p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>

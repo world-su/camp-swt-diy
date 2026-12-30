@@ -530,7 +530,7 @@ async function loadAdmin(force){if(!$('adminOut'))return;
  try{
   const [stats,users]=await Promise.all([api('/api/admin/stats',{timeoutMs:5000}),api('/api/admin/users',{timeoutMs:5000})]);
   window.__adminUsers=users.users||[];
-  $('adminOut').innerHTML=`<div class="grid"><div class="card"><h3>用户 ${stats.users}</h3><p>已封 ${window.__adminUsers.filter(u=>u.banned).length}</p></div><div class="card"><h3>申请 ${stats.applications}</h3><p>${(stats.byStatus||[]).map(s=>esc(s.status)+' '+s.c).join(' · ')}</p></div></div>
+  $('adminOut').innerHTML=`<div class="card"><h3>用户 ${stats.users}</h3></div>
   <div class="card"><h3>用户列表</h3><input id="adminUserSearch" placeholder="搜索用户名 / 邮箱" oninput="renderAdminUsers()"><div id="adminUserList"></div></div>`;
   renderAdminUsers();adminLoaded=true;
  }catch(e){adminLoaded=false;$('adminOut').innerHTML='<p class="msg">加载失败：'+esc(e.message)+' </p><button class="btn primary" onclick="loadAdmin(true)">重试</button>';}

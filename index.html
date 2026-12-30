@@ -93,8 +93,9 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot()">重置密码</button></div>
 <p class="msg" id="authMsg"></p><button class="btn" onclick="document.getElementById('authDlg').close()">关闭</button></dialog>
 <script>
-/* 后端地址：部署后只改这一处 */
-const API_BASE = 'https://camp-swt-api.sulink-su.workers.dev';
+/* 后端双地址：主域名国内可达，workers.dev 备用；网络失败才切换，HTTP 响应不重试 */
+const API_BASES = ['https://api-camp.world-vpn.ccwu.cc', 'https://camp-swt-api.sulink-su.workers.dev'];
+let preferredApiBase = API_BASES[0];
 const $=id=>document.getElementById(id);
 let token=localStorage.getItem('camp_token')||'', me=null;
 try{me=JSON.parse(localStorage.getItem('camp_user')||'null')}catch(e){}
@@ -172,9 +173,17 @@ function doMatch(){
 }
 
 async function api(path,opts={}){
- let r;
- try{r=await fetch(API_BASE+path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined});}
- catch(e){throw new Error('连不上服务器，检查网络后重试。');}
+ const bases=[preferredApiBase,...API_BASES.filter(b=>b!==preferredApiBase)];
+ let r=null;
+ for(const base of bases){
+  try{
+   const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+   try{r=await fetch(base+path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined,signal:ctl.signal});}
+   finally{clearTimeout(timer);}
+   preferredApiBase=base;break; /* 拿到 HTTP 响应（含报错）算连通，不重试备用地址，避免 POST 重复提交 */
+  }catch(e){r=null;/* 网络失败/超时才切下一个地址 */}
+ }
+ if(!r)throw new Error('连不上服务器，检查网络后重试。');
  const d=await r.json().catch(()=>({ok:false,error:'服务器返回异常。'}));
  if(!r.ok||d.ok===false)throw new Error(d.error||'请求失败。');
  return d;

@@ -206,3 +206,23 @@ html[data-theme="dark"] #mapEl .leaflet-tile{filter:brightness(.82) saturate(.85
 .btn.hero-sub{background:transparent;color:#14532d;border:2px solid #14532d}
 html[data-theme="dark"] .btn.hero-main{background:#22c55e;color:#06240f;border-color:#22c55e}
 html[data-theme="dark"] .btn.hero-sub{background:transparent;color:#e8efe9;border-color:#5b7a63}
+
+/* toolbox directory + single tool pages */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.tool-entry{display:block;text-decoration:none;color:inherit;padding:24px}
+.tool-entry h3{font-size:20px;margin:10px 0 6px}
+.tool-ico{font-size:34px;line-height:1}
+.tool-go{display:inline-block;margin-top:10px;font-weight:800;color:#14532d}
+html[data-theme="dark"] .tool-go{color:#4ade80}
+.tool-page{max-width:860px;margin:0 auto}
+.tool-page h2{font-size:32px;margin:14px 0 6px}
+.tool-desc{font-size:16px;margin:0 0 18px}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-weight:800;text-decoration:none;color:#14532d;border:2px solid #14532d;border-radius:999px;padding:8px 18px;background:transparent}
+.back-link:hover{background:#14532d;color:#fff}
+html[data-theme="dark"] .back-link{color:#e8efe9;border-color:#5b7a63}
+html[data-theme="dark"] .back-link:hover{background:#22c55e;color:#06240f;border-color:#22c55e}
+.tool-wrap .card{padding:28px}
+.tool-wrap .card h3{font-size:22px}
+.tool-wrap textarea{min-height:140px}
+.tool-wrap ol{line-height:2;font-size:16px;padding-left:24px}
+@media(max-width:640px){.tool-wrap .card{padding:18px}.tool-page h2{font-size:26px}}

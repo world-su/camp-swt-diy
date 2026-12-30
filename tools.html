@@ -5,48 +5,7 @@
 <link rel="stylesheet" href="common.css"></head>
 <body>
 <header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="applications.html" class="">我的申请</a><a data-p="favs" href="favorites.html" class="">我的收藏</a><a data-p="tools" href="tools.html" class="on">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
-<main><section class="page on" id="page-tools"><h2>工具箱</h2><div class="grid">
-<div class="card"><h3>费用计算器（USD）</h3>
-<label>Sponsor 费</label><input id="cSponsor" type="number" value="685">
-<label>机票</label><input id="cFlight" type="number" value="900">
-<label>其他（体检/背景/零花）</label><input id="cOther" type="number" value="300">
-<p>SEVIS $35 + 签证 $185 固定计入。</p><h3 id="cTotal"></h3></div>
-<div class="card"><h3>DIY 时间线清单</h3><ol>
-<li>9-12月：定类别，筛营地/岗位，备简历+自我介绍视频</li><li>12-3月：投递面试，拿书面 offer</li>
-<li>拿 offer 后：找支持 DIY 的 sponsor，交材料等 DS-2019</li><li>交 SEVIS、填 DS-160、面签</li>
-<li>面签过：买机票、保险、背景调查/体检</li><li>入境后向 sponsor 报到，SEVIS check-in</li></ol></div>
-<div class="card"><h3>HR 模拟面试（英文）</h3><p id="hrQ"></p>
-<textarea id="hrA" rows="5" placeholder="用英文写你的回答"></textarea>
-<button class="btn primary" onclick="hrSubmit()">提交打分</button> <button class="btn" onclick="hrHint()">看参考答法</button> <button class="btn" onclick="hrNext()">下一题</button>
-<div id="hrScoreOut" aria-live="polite"></div><p id="hrHintOut"></p><div id="hrReport"></div></div>
-<div class="card"><h3>英文投递邮件生成器</h3>
-<label>你的英文名</label><input id="eName" placeholder="Li Wei">
-<div class="filters"><span><label>类型</label><select id="eKind"><option value="camp">Camp</option><option value="swt">SWT</option><option value="sponsor">赞助商</option></select></span>
-<span><label>目标营地/岗位/赞助商</label><input id="eTarget" placeholder="Camp Takajo"></span></div>
-<label>技能（英文）</label><input id="eSkills" placeholder="swimming, basketball, arts and crafts">
-<div class="filters"><span><label>开始日期</label><input id="eStart" type="date"></span>
-<span><label>结束日期</label><input id="eEnd" type="date"></span></div>
-<label>经历一句话（英文，选填）</label><input id="eExp" placeholder="Last summer I taught swimming to children aged 8-12.">
-<button class="btn primary" onclick="genEmail()">生成邮件</button>
-<button class="btn" id="eCopyBtn" onclick="copyEmail()">复制邮件</button>
-<textarea id="eOut" rows="10" placeholder="生成的英文邮件在这里"></textarea></div>
-<div class="card"><h3>收入估算器</h3>
-<label>时薪（USD）</label><input id="iWage" type="number" value="15">
-<label>每周工时</label><input id="iHours" type="number" value="35">
-<label>工作周数</label><input id="iWeeks" type="number" value="12">
-<label>项目总费用（USD）</label><input id="iCost" type="number" value="2105">
-<label>每周住宿（USD，包食宿填0）</label><input id="iHousing" type="number" value="0">
-<p id="iOut"></p></div>
-<div class="card"><h3>倒计时 / 关键日期</h3>
-<label>拿 offer 目标日</label><input id="cdOffer" type="date">
-<label>面签日</label><input id="cdInterview" type="date">
-<label>出发日</label><input id="cdDepart" type="date">
-<div id="cdOut"></div></div>
-<div class="card"><h3>面签模拟问答（英文）</h3><p id="visaQ"></p>
-<textarea id="visaA" rows="5" placeholder="用英文写你的回答"></textarea>
-<button class="btn primary" onclick="visaSubmit()">提交打分</button> <button class="btn" onclick="visaHint()">看参考答法</button> <button class="btn" onclick="visaNext()">下一题</button>
-<div id="visaScoreOut" aria-live="polite"></div><p id="visaHintOut"></p></div>
-</div></section>
+<main><section class="page on" id="page-tools"><h2>工具箱</h2><p class="muted">选一个工具，点进去单独用，宽敞不挤。</p><div class="tool-grid"><a class="card tool-entry" href="tool-cost.html"><span class="tool-ico">💰</span><h3>费用计算器</h3><p class="muted">算清 sponsor、机票、SEVIS、签证一共要花多少。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-timeline.html"><span class="tool-ico">🗓️</span><h3>DIY 时间线</h3><p class="muted">从 9 月准备到入境报到，每一步什么时候做。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-hr.html"><span class="tool-ico">🎤</span><h3>HR 模拟面试</h3><p class="muted">12 道英文面试题，提交打分、综合评价、通过率。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-email.html"><span class="tool-ico">✉️</span><h3>投递邮件生成器</h3><p class="muted">填几个空，生成可直接复制的英文投递邮件。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-income.html"><span class="tool-ico">📈</span><h3>收入估算器</h3><p class="muted">时薪×工时×周数，扣掉费用还剩多少。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-countdown.html"><span class="tool-ico">⏳</span><h3>倒计时 / 关键日期</h3><p class="muted">offer 目标日、面签日、出发日还剩几天。</p><span class="tool-go">打开工具 →</span></a><a class="card tool-entry" href="tool-visa.html"><span class="tool-ico">🛂</span><h3>面签模拟问答</h3><p class="muted">6 道面签常见题，英文作答打分练手。</p><span class="tool-go">打开工具 →</span></a></div></section>
 </main>
 <footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
 <p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>

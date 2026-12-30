@@ -1,7 +1,8 @@
 /* 旧 hash 链接兼容：index.html#sponsors 等跳到对应真页面 */
 (function(){var m={find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'applications.html',favs:'favorites.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html'};
 var h=location.hash.slice(1),cur=location.pathname.split('/').pop()||'index.html';
-if(m[h]&&m[h]!==cur)location.replace(m[h]+'#'+h);})();
+if(h==='admin'){if(cur!=='account.html'&&cur!=='account')location.replace('account.html');else history.replaceState(null,'',location.pathname+location.search);}
+else if(m[h]&&m[h]!==cur)location.replace(m[h]+'#'+h);})();
 
 /* 后端双地址：主域名国内可达，workers.dev 备用；网络失败才切换，HTTP 响应不重试 */
 const API_BASES = ['https://api-camp.world-vpn.ccwu.cc', 'https://camp-swt-api.sulink-su.workers.dev'];
@@ -40,7 +41,7 @@ function sourceLine(item,type){
 }
 const PAGE_FILE={home:'index.html',find:'find.html',sponsors:'sponsors.html',match:'match.html',apps:'applications.html',favs:'favorites.html',tools:'tools.html',guide:'guide.html',cost:'guide.html',pitfalls:'guide.html',faq:'guide.html',admin:'account.html',account:'account.html',map:'map.html'};
 function curFile(){const f=location.pathname.split('/').pop();return f||'index.html';}
-function go(p){const f=PAGE_FILE[p];if(f&&f!==curFile()){location.href=f+'#'+p;return;}
+function go(p){const f=PAGE_FILE[p];if(f&&f!==curFile()){location.href=(p==='admin'||p==='account')?f:f+'#'+p;return;}
 const el=$('page-'+p);if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth'});}
 document.querySelectorAll('#nav a').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
 if(p==='admin'){const sec=$('adminSection');if(sec)setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50);loadAdmin();} if(p==='apps')loadApps();}
@@ -538,7 +539,7 @@ async function loadAdmin(force){if(!$('adminOut'))return;
 }
 function renderAdminUsers(){const q=(($('adminUserSearch')||{}).value||'').toLowerCase();const list=(window.__adminUsers||[]).filter(u=>!q||u.username.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
  $('adminUserList').innerHTML=list.length?list.map(u=>`<div class="admin-user"><div class="au-main"><b>${esc(u.username)}${u.username==='world.su'?'（管理员）':''}</b><span class="au-status${u.banned?' banned':''}">${u.banned?'已封号':'正常'}</span></div><div class="au-email">${esc(u.email)}</div><div class="au-meta">注册时间 ${new Date(u.created_at*1000).toLocaleDateString()}</div>${u.username==='world.su'?'':`<div class="au-actions"><button class="btn" onclick="adminUserAction(${u.id},'${u.banned?'unban':'ban'}')">${u.banned?'解封':'封号'}</button><button class="btn" onclick="adminResetPw(${u.id})">重置密码</button><button class="btn" onclick="adminUserAction(${u.id},'delete')">删用户</button></div>`}</div>`).join(''):'<p>没有符合的用户</p>';}
-addEventListener('hashchange',()=>{if(location.hash==='#admin'&&$('adminSection')){$('adminSection').scrollIntoView({behavior:'smooth'});if(me&&me.isAdmin)loadAdmin();}});
+addEventListener('hashchange',()=>{if(location.hash==='#admin'){history.replaceState(null,'',location.pathname+location.search);if($('adminSection')){$('adminSection').scrollIntoView({behavior:'smooth'});if(me&&me.isAdmin)loadAdmin();}}});
 async function adminUserAction(id,action){const u=(window.__adminUsers||[]).find(x=>x.id===id);const label={ban:'封号',unban:'解封',delete:'删除用户'}[action];
  if(!confirm('确认'+label+' '+u.username+'？'+(action==='delete'?'其申请和收藏一并删除，不可恢复。':'')))return;
  try{await api('/api/admin/users/'+action,{method:'POST',body:{id}});$('adminMsg').textContent='已'+label+' '+u.username;loadAdmin(true);}catch(e){$('adminMsg').textContent=e.message;}}
@@ -546,8 +547,8 @@ async function adminResetPw(id){const u=(window.__adminUsers||[]).find(x=>x.id==
  try{await api('/api/admin/users/reset-password',{method:'POST',body:{id,password:pw}});$('adminMsg').textContent='已重置 '+u.username+' 的密码';}catch(e){$('adminMsg').textContent=e.message;}}
 (async()=>{
  fillFilters();renderCamps();renderSponsors();renderAuth();loadApps();loadFavs();
- const hp=location.hash.slice(1);if(hp&&PAGE_FILE[hp]&&PAGE_FILE[hp]!==curFile()){location.replace(PAGE_FILE[hp]+'#'+hp);return;}
-if(hp==='admin'&&$('adminSection')){setTimeout(()=>$('adminSection').scrollIntoView(),50);if(me&&me.isAdmin)loadAdmin();}
+ const hp=location.hash.slice(1);if(hp==='admin'){history.replaceState(null,'',location.pathname+location.search);if(curFile()!=='account.html'&&curFile()!=='account'){location.replace('account.html');return;}if($('adminSection')){setTimeout(()=>$('adminSection').scrollIntoView(),50);if(me&&me.isAdmin)loadAdmin();}}
+else if(hp&&PAGE_FILE[hp]&&PAGE_FILE[hp]!==curFile()){location.replace(PAGE_FILE[hp]+'#'+hp);return;}
 else if(hp&&$('page-'+hp)){const el=$('page-'+hp);setTimeout(()=>el.scrollIntoView(),50);}
 const qs=new URLSearchParams(location.search);
 if($('q')&&qs.get('q'))$('q').value=qs.get('q');

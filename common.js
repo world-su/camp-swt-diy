@@ -106,7 +106,7 @@ async function api(path,opts={}){
 function renderAuth(){
  $('who').textContent=me?('👋 '+me.username+(me.isAdmin?'（管理员）':'')):'';
  $('authBtn').textContent=me?'退出登录':'登录 / 注册';
- $('adminNav').style.display=me&&me.isAdmin?'':'none';
+ $('adminNav').style.display=me&&me.isAdmin?'':'none';var _as=document.getElementById('adminSection');if(_as)_as.style.display=me&&me.isAdmin?'':'none';
  if($('appHint'))$('appHint').textContent=me?'已登录，申请存后端，换设备也在。':'未登录本地模式，登录后存后端。';
 }
 $('authBtn').onclick=()=>{if(me){token='';me=null;localStorage.removeItem('camp_token');localStorage.removeItem('camp_user');renderAuth();go('home');}else location.href='account.html';};

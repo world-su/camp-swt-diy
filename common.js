@@ -600,21 +600,47 @@ document.addEventListener('click',async e=>{
 /* ===== 工具箱+指南补充功能 ===== */
 function t2(zh,en){return (window.__campLang&&window.__campLang()==='en')?en:zh;}
 /* 1. 英文投递邮件生成器 */
+var __emailParts=[];
 function genEmail(){
  const name=($('eName').value||'').trim()||'[Your Name]',kind=$('eKind').value,
  target=($('eTarget').value||'').trim(),skills=($('eSkills').value||'').trim(),
  start=$('eStart').value,end=$('eEnd').value,exp=($('eExp').value||'').trim();
  const role=kind==='camp'?'Camp Counselor':kind==='swt'?'Summer Work Travel':'Self-Placement Sponsorship';
- const dates=(start&&end)?`I am available from ${start} to ${end}. `:'I am available for the full summer season. ';
- const body=kind==='sponsor'
- ?`Subject: J-1 Self-Placement Sponsorship Inquiry — ${name}\n\nHello${target?' '+target+' team':''},\n\nI am ${name} from China. I have secured / am securing my own ${'placement'} for summer 2027 and I am looking for a J-1 sponsor that accepts self-placement.\n\n${exp?exp+'\n\n':''}${dates}Could you please share your self-placement fees, what is included (insurance, SEVIS, training), required documents, and the next steps?\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n${name}`
- :`Subject: J-1 ${role} Application — ${name}\n\nHello${target?' '+target+' team':''},\n\nI am ${name} from China, applying for the J-1 ${role} program for summer 2027.${skills?` My skills include ${skills}.`:''}\n\n${exp?exp+'\n\n':''}${dates}I would love to join your team. My resume and introduction video are attached, and I am happy to interview at your convenience.\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n${name}`;
- $('eOut').value=body;
+ const roleZh=kind==='camp'?'Camp Counselor（营地辅导员）':kind==='swt'?'Summer Work Travel（暑期工作旅行）':'Self-Placement Sponsorship（自找岗位赞助）';
+ const datesEn=(start&&end)?`I am available from ${start} to ${end}. `:'I am available for the full summer season. ';
+ const datesZh=(start&&end)?`我可以在 ${start} 到 ${end} 期间工作。`:'我整个夏季都可以工作。';
+ const parts=[];
+ if(kind==='sponsor'){
+  parts.push({label:'主题',en:`Subject: J-1 Self-Placement Sponsorship Inquiry — ${name}`,zh:`主题：J-1 自找岗位赞助咨询 — ${name}`});
+  parts.push({label:'问候',en:`Hello${target?' '+target+' team':''},`,zh:`您好${target?'，'+target+' 团队':''}：`});
+  parts.push({label:'正文',en:`I am ${name} from China. I have secured / am securing my own placement for summer 2027 and I am looking for a J-1 sponsor that accepts self-placement.`,zh:`我是来自中国的 ${name}。我已经 / 正在自己落实 2027 年夏季的岗位，正在寻找接受 self-placement（自找岗位）的 J-1 sponsor。`});
+  if(exp)parts.push({label:'经历',en:exp,zh:'（你填的英文经历，原样保留，投递前请确认意思准确）'});
+  parts.push({label:'正文',en:`${datesEn}Could you please share your self-placement fees, what is included (insurance, SEVIS, training), required documents, and the next steps?`,zh:`${datesZh}请问 self-placement 费用是多少、包含什么（保险、SEVIS、培训）、需要哪些材料、下一步怎么做？`});
+ }else{
+  parts.push({label:'主题',en:`Subject: J-1 ${role} Application — ${name}`,zh:`主题：J-1 ${roleZh} 申请 — ${name}`});
+  parts.push({label:'问候',en:`Hello${target?' '+target+' team':''},`,zh:`您好${target?'，'+target+' 团队':''}：`});
+  parts.push({label:'正文',en:`I am ${name} from China, applying for the J-1 ${role} program for summer 2027.${skills?` My skills include ${skills}.`:''}`,zh:`我是来自中国的 ${name}，申请参加 2027 年夏季的 J-1 ${roleZh} 项目。${skills?`我的技能包括：${skills}。`:''}`});
+  if(exp)parts.push({label:'经历',en:exp,zh:'（你填的英文经历，原样保留，投递前请确认意思准确）'});
+  parts.push({label:'正文',en:`${datesEn}I would love to join your team. My resume and introduction video are attached, and I am happy to interview at your convenience.`,zh:`${datesZh}我很希望加入你们的团队。我的简历和自我介绍视频已附上，我可以配合你们的时间参加面试。`});
+ }
+ parts.push({label:'结尾',en:'Thank you for your time. I look forward to hearing from you.',zh:'感谢您的时间，期待您的回复。'});
+ parts.push({label:'落款',en:`Best regards,\n${name}`,zh:`此致\n${name}`});
+ __emailParts=parts;
+ $('eOut').value=parts.map(x=>x.en).join('\n\n');
+ const bi=$('eBi');
+ if(bi){bi.style.display='block';
+  bi.innerHTML='<h4>'+t2('中英对照（逐段）','Bilingual version')+'</h4>'+parts.map(x=>
+   '<div class="e-bi-row"><div class="e-bi-label">'+esc(x.label)+'</div><p class="e-bi-en">'+esc(x.en).replace(/\n/g,'<br>')+'</p><p class="e-bi-zh">'+esc(x.zh).replace(/\n/g,'<br>')+'</p></div>').join('')
+   +'<p class="muted">'+t2('复制邮件只复制英文版；对照版仅供自己核对。','Copy email copies English only; bilingual is for your own check.')+'</p>';}
  try{localStorage.setItem('camp_email_form',JSON.stringify({name:$('eName').value,kind,target,skills,start,end,exp}));}catch(e){}
 }
 function copyEmail(){if(!$('eOut').value)genEmail();
  navigator.clipboard.writeText($('eOut').value).then(()=>{$('eCopyBtn').textContent=t2('已复制','Copied');
  setTimeout(()=>$('eCopyBtn').textContent=t2('复制邮件','Copy email'),1500);});}
+function copyEmailBi(){if(!__emailParts.length)genEmail();
+ const txt=__emailParts.map(x=>'['+x.label+']\n'+x.en+'\n'+x.zh).join('\n\n');
+ navigator.clipboard.writeText(txt).then(()=>{const b=$('eCopyBiBtn');if(b){b.textContent=t2('已复制对照','Copied');
+ setTimeout(()=>b.textContent=t2('复制中英对照','Copy bilingual'),1500);}});}
 (function(){try{const f=JSON.parse(localStorage.getItem('camp_email_form')||'null');
  if(f&&$('eName')){$('eName').value=f.name||'';$('eKind').value=f.kind||'camp';$('eTarget').value=f.target||'';
  $('eSkills').value=f.skills||'';$('eStart').value=f.start||'';$('eEnd').value=f.end||'';$('eExp').value=f.exp||'';}}catch(e){}})();

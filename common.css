@@ -226,3 +226,12 @@ html[data-theme="dark"] .back-link:hover{background:#22c55e;color:#06240f;border
 .tool-wrap textarea{min-height:140px}
 .tool-wrap ol{line-height:2;font-size:16px;padding-left:24px}
 @media(max-width:640px){.tool-wrap .card{padding:18px}.tool-page h2{font-size:26px}}
+.e-bi{margin-top:18px;border-top:1px dashed #94a89a;padding-top:14px}
+.e-bi h4{margin:0 0 12px;font-size:18px}
+.e-bi-row{border:1px solid #c9d8cc;border-radius:14px;padding:12px 16px;margin:0 0 10px}
+.e-bi-label{display:inline-block;font-size:12px;font-weight:800;color:#14532d;background:#dcfce7;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.e-bi-en{margin:0 0 6px;line-height:1.7}
+.e-bi-zh{margin:0;line-height:1.7;color:#52665a}
+html[data-theme="dark"] .e-bi-row{border-color:#33503c}
+html[data-theme="dark"] .e-bi-label{color:#bbf7d0;background:#14532d}
+html[data-theme="dark"] .e-bi-zh{color:#a8bfae}

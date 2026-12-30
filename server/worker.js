@@ -61,7 +61,9 @@ async function authUser(req, env) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) return null;
   const p = await verifyJwt(env, t); if (!p) return null;
-  return await env.DB.prepare('SELECT id,username,email,created_at FROM users WHERE id=?').bind(p.uid).first();
+  try{await env.DB.prepare('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0').run();}catch(e){}
+  const u=await env.DB.prepare('SELECT id,username,email,created_at,banned FROM users WHERE id=?').bind(p.uid).first();
+  return u&&u.banned?null:u;
 }
 function publicUser(u) { return u ? { id: u.id, username: u.username, email: u.email, isAdmin: ADMIN_USERS.includes(u.username) } : null; }
 
@@ -116,8 +118,11 @@ export default {
       }
       if (path === '/api/login' && req.method === 'POST') {
         const account = String(body.account || '').trim();
+        try{await env.DB.prepare('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0').run();}catch(e){}
         const u = await env.DB.prepare('SELECT * FROM users WHERE username=? OR email=?').bind(account, account.toLowerCase()).first();
+        try{await env.DB.prepare('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0').run();}catch(e){}
         if (!u || !await verifyPassword(String(body.password || ''), u.password_hash)) return err(req, '用户名/邮箱或密码不对。', 401);
+        if (u.banned) return err(req, '账号已被封禁，联系管理员。', 403);
         return json(req, { ok: true, token: await signJwt(env, { uid: u.id }), user: publicUser(u) });
       }
       if (path === '/api/forgot' && req.method === 'POST') {
@@ -137,6 +142,9 @@ export default {
         const u = await authUser(req, env); if (!u) return err(req, '还没登录或登录过期。', 401);
         return json(req, { ok: true, user: publicUser(u) });
       }
+      if (path === '/api/applications') {
+        try { await env.DB.prepare("ALTER TABLE applications ADD COLUMN url TEXT NOT NULL DEFAULT ''").run(); } catch (e) {}
+      }
       if (path === '/api/applications' && req.method === 'GET') {
         const u = await authUser(req, env); if (!u) return err(req, '还没登录。', 401);
         const rows = await env.DB.prepare('SELECT * FROM applications WHERE user_id=? ORDER BY updated_at DESC').bind(u.id).all();
@@ -146,12 +154,12 @@ export default {
         const u = await authUser(req, env); if (!u) return err(req, '还没登录。', 401);
         const now = Math.floor(Date.now() / 1000);
         if (body.id) {
-          await env.DB.prepare('UPDATE applications SET title=?,kind=?,status=?,note=?,deadline=?,updated_at=? WHERE id=? AND user_id=?')
-            .bind(body.title || '', body.kind || 'camp', body.status || '想投', body.note || '', body.deadline || '', now, body.id, u.id).run();
+          await env.DB.prepare('UPDATE applications SET title=?,kind=?,status=?,note=?,deadline=?,url=?,updated_at=? WHERE id=? AND user_id=?')
+            .bind(body.title || '', body.kind || 'camp', body.status || '准备中', body.note || '', body.deadline || '', /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, body.id, u.id).run();
           return json(req, { ok: true, id: body.id });
         }
-        const info = await env.DB.prepare('INSERT INTO applications(user_id,title,kind,status,note,deadline,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)')
-          .bind(u.id, body.title || '', body.kind || 'camp', body.status || '想投', body.note || '', body.deadline || '', now, now).run();
+        const info = await env.DB.prepare('INSERT INTO applications(user_id,title,kind,status,note,deadline,url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+          .bind(u.id, body.title || '', body.kind || 'camp', body.status || '准备中', body.note || '', body.deadline || '', /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, now).run();
         return json(req, { ok: true, id: info.meta.last_row_id });
       }
       if (path === '/api/applications' && req.method === 'DELETE') {
@@ -187,9 +195,20 @@ export default {
       if (path.startsWith('/api/admin/')) {
         const u = await authUser(req, env);
         if (!u || !ADMIN_USERS.includes(u.username)) return err(req, '只有管理员能用。', 403);
+        try{await env.DB.prepare('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0').run();}catch(e){}
         if (path === '/api/admin/users') {
-          const rows = await env.DB.prepare('SELECT id,username,email,created_at FROM users ORDER BY id DESC LIMIT 200').all();
+          const rows = await env.DB.prepare('SELECT id,username,email,created_at,banned FROM users ORDER BY id DESC LIMIT 500').all();
           return json(req, { ok: true, users: rows.results });
+        }
+        if (['/api/admin/users/ban','/api/admin/users/unban','/api/admin/users/reset-password','/api/admin/users/delete'].includes(path) && req.method==='POST') {
+          const target=await env.DB.prepare('SELECT id,username FROM users WHERE id=?').bind(body.id).first();
+          if(!target) return err(req,'用户不存在。',404);
+          if(ADMIN_USERS.includes(target.username)) return err(req,'不能操作管理员账号。',403);
+          if(path.endsWith('/ban')) await env.DB.prepare('UPDATE users SET banned=1 WHERE id=?').bind(body.id).run();
+          if(path.endsWith('/unban')) await env.DB.prepare('UPDATE users SET banned=0 WHERE id=?').bind(body.id).run();
+          if(path.endsWith('/reset-password')){const pw=String(body.password||'');if(pw.length<6)return err(req,'密码至少 6 位。');await env.DB.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(await hashPassword(pw),body.id).run();}
+          if(path.endsWith('/delete')){await env.DB.prepare('DELETE FROM applications WHERE user_id=?').bind(body.id).run();try{await env.DB.prepare('DELETE FROM favorites WHERE user_id=?').bind(body.id).run();}catch(e){}await env.DB.prepare('DELETE FROM users WHERE id=?').bind(body.id).run();}
+          return json(req,{ok:true});
         }
         if (path === '/api/admin/stats') {
           const a = await env.DB.prepare('SELECT COUNT(*) c FROM users').first();

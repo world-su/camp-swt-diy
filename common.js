@@ -846,7 +846,7 @@ function renderMapPage(){
  const el=$('mapEl');if(!el)return;
  const rows=[...document.querySelectorAll('[data-map-row]')];
  const fallback=()=>{if(mapHandle&&mapHandle.remove)try{mapHandle.remove();}catch(e){}mapHandle=null;mapLayer=null;
-  el.innerHTML='<img src="assets/map-fallback.png" alt="'+t2('美国营地岗位分布静态地图','Static map of camp/job locations')+'" style="width:100%;height:100%;object-fit:cover;display:block">'
+  el.innerHTML='<img src="assets/map-fallback.png" alt="'+t2('美国营地岗位分布静态地图','Static map of camp/job locations')+'" style="width:100%;height:100%;object-fit:contain;background:#dceef7;display:block">'
   +'<div style="position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#17301f;border-radius:12px;padding:8px 12px;font-size:13px;max-width:90%">'
   +t2('交互地图加载不了，先看静态分布图；左侧列表照常可用。','Interactive map unavailable — static overview shown; the list still works.')
   +' © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>';};

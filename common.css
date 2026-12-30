@@ -246,3 +246,37 @@ html[data-theme="dark"] #nav a,html[data-theme="dark"] .actions .btn,html[data-t
 html[data-theme="dark"] .back-link{color:#e8efe9}
 html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"] .diag select{background:#141c16;color:#e8efe9}
+
+/* 比例审计修复 2026-12-31：轮播/地图/统计/按钮/字号 */
+a.btn{display:inline-block;text-decoration:none;color:#17301f}
+a.btn.primary{color:#fff}
+html[data-theme="dark"] a.btn{color:#e8efe9}
+html[data-theme="dark"] a.btn.yellow{color:#111}
+/* 轮播：原桌面 1080x336(3.2:1) 裁掉16:9图上下45%，手机 347x371 裁掉左右47% */
+.hero{aspect-ratio:12/5;min-height:400px;max-height:540px}
+.hero .slide{object-position:center 38%}
+.hero .hero-in{padding:0 56px}
+@media(max-width:900px){.hero{aspect-ratio:16/9;min-height:360px}.hero .hero-in{padding:0 44px}}
+@media(max-width:600px){.hero{aspect-ratio:auto;min-height:300px;padding:26px 14px 50px}.hero .hero-in{padding:0 34px}.hero h1{font-size:27px;line-height:1.2}.hero-in p{font-size:13.5px}}
+/* 国旗 canvas：CSS比例与位图760x450一致，消除拉伸 */
+#flagCanvas{aspect-ratio:760/450;height:auto}
+.hero2 h1{font-size:clamp(36px,5.2vw,58px)}
+/* 统计卡：平板5列挤压标签、手机第5张孤行半宽 */
+@media(max-width:900px){#stats{grid-template-columns:repeat(3,1fr)}#stats .stat{padding:16px 10px}#stats .stat b{font-size:32px}}
+@media(max-width:560px){#stats{grid-template-columns:repeat(2,1fr)}#stats .stat:last-child{grid-column:1/-1}}
+/* 诊断下拉：原被 input 全宽规则撑满整行 */
+.diag select{width:auto;min-width:210px;max-width:100%;display:inline-block;vertical-align:middle}
+@media(max-width:600px){.diag select{width:100%;min-width:0;display:block;margin:6px 0}
+ #diagSkills{max-height:216px;overflow-y:auto;padding-right:4px}.chip{padding:8px 13px;margin:4px}}
+/* 地图：原桌面686x636近方、手机347x416竖版，美国东西海岸被裁 */
+#mapEl{height:540px}#mapList{max-height:540px}
+@media(max-width:820px){#mapEl{height:clamp(300px,88vw,400px)}#mapList{max-height:none}}
+/* 手机输入框<16px iOS聚焦自动放大页面 */
+@media(max-width:760px){input,select,textarea{font-size:16px}
+ header{gap:6px}.logo{font-size:15px}.head-r{gap:6px}.head-r .btn{padding:6px 9px;font-size:13px}
+ .tool-entry{padding:18px}.tool-ico{font-size:28px}
+ .tblwrap table{min-width:480px}td,th{font-size:13px;padding:7px 6px}}
+.quick input{min-width:0}
+@media(min-width:761px){header{max-width:min(1240px,calc(100vw - 16px))}}
+html body #waifu canvas{object-fit:contain}
+@media(max-width:760px){header .logo{flex:0 1 auto;font-size:14px}.head-r{margin-left:auto}.head-r .btn{padding:6px 8px}}

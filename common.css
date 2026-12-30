@@ -235,3 +235,6 @@ html[data-theme="dark"] .back-link:hover{background:#22c55e;color:#06240f;border
 html[data-theme="dark"] .e-bi-row{border-color:#33503c}
 html[data-theme="dark"] .e-bi-label{color:#bbf7d0;background:#14532d}
 html[data-theme="dark"] .e-bi-zh{color:#a8bfae}
+.tpl-zh-label{margin:10px 0 6px;font-weight:700}
+pre.tpl-zh{background:#eef6f0;border-style:solid;border-color:#b9d2bf;color:#33473a}
+html[data-theme="dark"] pre.tpl-zh{background:#101a13;border-color:#33503c;color:#c4d8c9}

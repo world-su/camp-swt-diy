@@ -49,13 +49,18 @@ function clearSponsorFilters(){$('sKind').value='';$('sDiy').value='';renderSpon
 function mailTpl(name,kind){
  return `Subject: J-1 ${kind==='sponsor'?'Self-Placement Sponsorship':'Summer Staff'} Application — [Your Name]\n\nHello,\n\nI am [Your Name] from China, applying for the J-1 ${kind==='camp'?'Camp Counselor':kind==='swt'?'Summer Work Travel':'program'} for summer 2027.\n${kind==='sponsor'?'I have secured / am securing my own placement and would like to ask about your self-placement sponsorship, fees, and next steps.':'I would love to join your team. My skills include [skills], and I have experience working with [children/guests].'}\n\nI am available from [start date] to [end date]. My resume and introduction video are attached.\n\nThank you for your time. I look forward to hearing from you.\n\nBest regards,\n[Your Name]`;
 }
+function mailTplZh(name,kind){
+ return `主题：J-1 ${kind==='sponsor'?'自找岗位赞助':'夏季员工'}申请 — [你的名字]\n\n您好，\n\n我是来自中国的 [你的名字]，申请参加 2027 年夏季的 J-1 ${kind==='camp'?'Camp Counselor（营地辅导员）':kind==='swt'?'Summer Work Travel（暑期工作旅行）':'项目'}。\n${kind==='sponsor'?'我已经 / 正在自己落实岗位，想咨询你们的 self-placement（自找岗位）赞助、费用和下一步流程。':'我很希望加入你们的团队。我的技能包括 [技能]，我有与 [孩子/客人] 打交道的经验。'}\n\n我可以在 [开始日期] 到 [结束日期] 期间工作。我的简历和自我介绍视频已附上。\n\n感谢您的时间，期待您的回复。\n\n此致\n[你的名字]`;
+}
+function copyTpl(btn){const en=btn.parentElement.querySelector('.tpl-en');if(!en)return;
+ navigator.clipboard.writeText(en.textContent).then(()=>{btn.textContent='已复制';setTimeout(()=>btn.textContent='复制模板',1500);});}
 function showTpl(elId,name,kind){
  const el=document.getElementById(elId); if(!el)return;
- const t=mailTpl(name,kind);
- el.innerHTML=`<pre>${esc(t)}</pre><button class="btn" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='已复制'">复制模板</button>
+ const t=mailTpl(name,kind),zh=mailTplZh(name,kind);
+ el.innerHTML=`<pre class="tpl-en">${esc(t)}</pre><p class="muted tpl-zh-label">中文版本（仅供核对，复制只复制英文版）</p><pre class="tpl-zh">${esc(zh)}</pre><button class="btn" onclick="copyTpl(this)">复制模板</button>
  <a class="btn" href="mailto:?subject=${encodeURIComponent('J-1 Application')}&body=${encodeURIComponent(t)}">邮件打开</a>`;
 }
-function contactCamp(ci){const c=CAMPS[ci];if(c)showTpl('tpl-'+c.name,c.name,'camp')}
+function contactCamp(ci){const c=CAMPS[ci];if(c)showTpl('tpl-'+c.name,c.name,c.kind)}
 function renderSponsors(){if(!$('sponsorList'))return;
  const k=$('sKind').value,d=$('sDiy').value;
  const list=SPONSORS.filter(s=>(!k||s.kind===k||s.kind==='both')&&(!d||s.diy===d));
@@ -636,10 +641,6 @@ function genEmail(){
 function copyEmail(){if(!$('eOut').value)genEmail();
  navigator.clipboard.writeText($('eOut').value).then(()=>{$('eCopyBtn').textContent=t2('已复制','Copied');
  setTimeout(()=>$('eCopyBtn').textContent=t2('复制邮件','Copy email'),1500);});}
-function copyEmailBi(){if(!__emailParts.length)genEmail();
- const txt=__emailParts.map(x=>'['+x.label+']\n'+x.en+'\n'+x.zh).join('\n\n');
- navigator.clipboard.writeText(txt).then(()=>{const b=$('eCopyBiBtn');if(b){b.textContent=t2('已复制对照','Copied');
- setTimeout(()=>b.textContent=t2('复制中英对照','Copy bilingual'),1500);}});}
 (function(){try{const f=JSON.parse(localStorage.getItem('camp_email_form')||'null');
  if(f&&$('eName')){$('eName').value=f.name||'';$('eKind').value=f.kind||'camp';$('eTarget').value=f.target||'';
  $('eSkills').value=f.skills||'';$('eStart').value=f.start||'';$('eEnd').value=f.end||'';$('eExp').value=f.exp||'';}}catch(e){}})();

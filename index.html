@@ -94,7 +94,7 @@ footer{text-align:center;color:#555;padding:26px;font-size:13px}
 <p class="msg" id="authMsg"></p><button class="btn" onclick="document.getElementById('authDlg').close()">关闭</button></dialog>
 <script>
 /* 后端地址：部署后只改这一处 */
-const API_BASE = 'https://camp-swt-api.待填.workers.dev';
+const API_BASE = 'https://camp-swt-api.sulink-su.workers.dev';
 const $=id=>document.getElementById(id);
 let token=localStorage.getItem('camp_token')||'', me=null;
 try{me=JSON.parse(localStorage.getItem('camp_user')||'null')}catch(e){}

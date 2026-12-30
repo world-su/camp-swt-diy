@@ -376,3 +376,57 @@ html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{aspect-
 @media(max-width:480px){html body #waifu{--cw:min(108px,30vw)}}
 @media(max-width:360px){html body #waifu{--cw:min(96px,30vw);--ct:min(150px,54vw)}}
 @media(max-height:500px) and (max-width:1023px){html body #waifu{--cw:min(92px,26vh)}body{padding-bottom:104px}}
+
+/* 手机/平板顶栏固定 2026-12-31：sticky 被 body overflow-x:hidden 在移动浏览器破坏，
+   改 fixed 定在顶部（同 SuLink），body 预留顶栏高度，内容不被遮；抽屉/遮罩层级不变 */
+@media(max-width:1023px){
+ html{scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}
+ body{padding-top:calc(78px + env(safe-area-inset-top,0px))}
+ header{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;width:auto;max-width:none;margin:0;min-height:58px;z-index:90;background:rgba(255,255,255,.95)}
+ html[data-theme="dark"] header{background:rgba(22,30,24,.95)}
+}
+
+/* 手机顶栏站名完整显示 2026-12-31：不省略号，缩字号/按钮腾宽度 */
+@media(max-width:1023px){
+ header .logo{overflow:visible;text-overflow:clip;white-space:nowrap;flex:1 1 auto;min-width:0}
+}
+@media(max-width:560px){
+ header{gap:5px;padding:8px}
+ #menuBtn{width:34px;height:34px;font-size:17px}
+ header .logo{font-size:clamp(11px,3.4vw,14px);letter-spacing:-.3px}
+ .head-r{gap:4px}
+ .head-r .btn{padding:5px 7px;font-size:12px}
+}
+@media(max-width:360px){
+ header{gap:4px;padding:8px 7px}
+ #menuBtn{width:30px;height:30px;font-size:15px}
+ header .logo{font-size:11px;letter-spacing:-.8px}
+ .head-r{gap:3px}
+ .head-r .btn{padding:4px 5px;font-size:11px}
+}
+
+/* 看板娘照 SuLink 修法 2026-12-31：fixed+z-index170+overflow visible 完整显示，
+   去 aspect-ratio/object-fit 约束；抽屉打开时隐藏不挡导航 */
+html body #waifu{position:fixed!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:170!important;overflow:visible!important;margin:0!important;transform:none!important;max-width:none}
+html body #waifu:hover{transform:none!important}
+html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{overflow:visible!important;aspect-ratio:auto;object-fit:fill;height:auto!important}
+@media(max-width:1023px){
+ html body #waifu{left:4px!important;right:auto!important;--cw:min(118px,32vw);--ct:min(164px,50vw);--cf:11.5px;--ctool:.8;pointer-events:none}
+ html body #waifu #waifu-tool{pointer-events:auto}
+ body.sb-open #waifu{visibility:hidden}
+}
+@media(max-width:380px){html body #waifu{--cw:min(104px,32vw);--ct:min(150px,52vw)}}
+@media(min-width:1024px){html body #waifu{left:auto!important;right:8px!important}}
+@media(max-height:500px) and (max-width:1023px){html body #waifu{--cw:min(92px,26vh)}}
+
+/* 站名全显加强：logo 不许被压缩，英文模式再缩字号/按钮 */
+@media(max-width:1023px){header .logo{flex:none;min-width:max-content}}
+@media(max-width:560px){
+ html[lang="en"] header .logo{font-size:11.5px;letter-spacing:-.2px}
+ html[lang="en"] .head-r .btn{font-size:11px;padding:5px 6px}
+}
+@media(max-width:360px){
+ html[lang="en"] header .logo{font-size:10px}
+ html[lang="en"] .head-r .btn{font-size:10px;padding:4px}
+ html[lang="en"] #menuBtn{width:28px;height:28px}
+}

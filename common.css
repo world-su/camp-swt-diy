@@ -88,7 +88,7 @@ html[data-theme="dark"] .quick input{background:#141c16;color:#e8efe9;border-col
 @media(max-width:900px){.hero2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 @media(max-width:480px){.hero2 h1{font-size:32px}.stat b{font-size:30px}.diag{padding:20px}.quick{flex-direction:column}.quick .btn{width:100%}header{gap:6px;padding:8px 10px}#langBtn,#themeBtn{padding:6px 10px}}
 @media(max-height:500px) and (max-width:1024px){.hero{min-height:220px;padding:28px 20px 48px}.hero2{padding:20px 4px 10px}}
-img,canvas{max-width:100%}body{overflow-x:hidden}
+img,canvas{max-width:100%}body{overflow-x:hidden;overflow-x:clip}
 
 
 html body #waifu{position:fixed!important;left:0!important;bottom:0!important;--cw:280px;--ct:250px;--cf:14px;--ctool:1;width:var(--cw)!important;height:auto!important;min-height:0!important;max-width:44vw;margin-left:2px;margin-bottom:env(safe-area-inset-bottom,0px);z-index:40}
@@ -429,4 +429,56 @@ html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{overflo
  html[lang="en"] header .logo{font-size:10px}
  html[lang="en"] .head-r .btn{font-size:10px;padding:4px}
  html[lang="en"] #menuBtn{width:28px;height:28px}
+}
+
+
+/* 申请流水线/首页进度/发送核对/来源核实 2026-12-31 */
+.src-line{font-size:12.5px;margin:.35rem 0}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pipe-step{border:1.5px solid #17301f;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:700;background:#fff;color:#5b6b5f}
+.pipe-step.done{background:#bbf7d0;color:#17301f}
+.pipe-step.on{background:#f7b500;color:#17301f}
+.pipe-step.bad{background:#fecaca;color:#7f1d1d}
+.pipe-arrow{color:#9aa79e;font-weight:800}
+.badge.st-0{background:#fef9c3}.badge.st-1{background:#dbeafe}.badge.st-2{background:#e9d5ff}
+.badge.st-3{background:#ffedd5}.badge.st-4{background:#dcfce7}.badge.st-5{background:#fee2e2}
+html[data-theme="dark"] .badge.st-2,html[data-theme="dark"] .badge.st-5{color:#17301f}
+.progress-card{margin:16px 0}
+.fu-list{margin:6px 0 6px 18px;padding:0;line-height:1.9}
+#sendCheckDlg{max-width:520px;width:94vw}
+#sendCheckDlg h3{margin:2px 0 8px}
+.check-row{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1.5px solid #e5e5e0;border-radius:13px;margin:8px 0;cursor:pointer;line-height:1.55}
+.check-row input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#14532d}
+#sendCheckGo[disabled]{opacity:.5;cursor:not-allowed}
+html[data-theme="dark"] .pipe-step{background:#1a231c;color:#b9c6bb;border-color:#33463a}
+html[data-theme="dark"] .pipe-step.done{background:#14532d;color:#dcfce7}
+html[data-theme="dark"] .pipe-step.on{background:#f7b500;color:#17301f}
+html[data-theme="dark"] .pipe-step.bad{background:#7f1d1d;color:#fee2e2}
+html[data-theme="dark"] .check-row{border-color:#33463a}
+@media(max-width:560px){.pipe-step{font-size:11.5px;padding:3px 8px}.pipeline{gap:4px}}
+
+
+/* 顶栏死固定+看板娘完整 2026-12-31 二修：
+   1) body overflow-x 改 clip（hidden 在 iOS 会让 fixed 跟着滚，已在上方改）
+   2) 祖先 html/body 禁 transform/filter/perspective，防 fixed 失效
+   3) 顶栏 fixed!important + 独立合成层，滚动不漂移
+   4) 看板娘手机缩小抬高、容器与画布等高完整入框，去 object-fit:fill 拉伸裁切 */
+html,body{transform:none!important;filter:none!important;perspective:none!important;will-change:auto!important}
+@media(max-width:1023px){
+ header{position:fixed!important;top:calc(8px + env(safe-area-inset-top,0px))!important;left:8px!important;right:8px!important;
+  transform:translateZ(0);-webkit-transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:120!important}
+ body{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+ html body #waifu{--cw:min(96px,28vw);--ct:min(150px,48vw);--cf:11px;--ctool:.72;
+  width:var(--cw)!important;height:var(--cw)!important;left:6px!important;right:auto!important;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;overflow:visible!important;z-index:110!important}
+ html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{
+  width:100%!important;height:100%!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important;display:block!important}
+ body{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){html body #waifu{--cw:min(88px,28vw)}}
+@media(min-width:1024px){
+ header{position:fixed!important;transform:translateZ(0)}
+ html body #waifu{height:auto!important}
+ html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{object-fit:contain!important}
 }

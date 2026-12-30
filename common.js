@@ -1031,7 +1031,7 @@ if($('mapList')){
  var foot=document.createElement('div');foot.className='sb-foot';
  foot.innerHTML='不冒充 sponsor，不承诺下签<br>Camp Counselor + SWT DIY';
  header.appendChild(foot);
- function set(open){document.body.classList.toggle('sb-open',open);btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'✕':'☰';}
+ function set(open){document.body.classList.toggle('sb-open',open);btn.setAttribute('aria-expanded',open?'true':'false');}
  btn.onclick=function(){set(!document.body.classList.contains('sb-open'));};
  ov.onclick=function(){set(false);};
  nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});

@@ -543,8 +543,8 @@ html,body{transform:none!important;filter:none!important;perspective:none!import
  html body #waifu canvas,html body #live2d{height:auto!important;object-fit:fill!important;overflow:visible!important}
 }
 @media(max-width:1023px){
- .sb-brand{padding-left:58px}
- body.sb-open .head-r,body.sb-open header .logo{visibility:hidden}
+ .sb-brand{padding-left:20px}
+ body.sb-open .head-r,body.sb-open header .logo,body.sb-open #menuBtn{visibility:hidden}
 }
 @media(max-width:360px){
  html[lang="en"] header .logo{font-size:10px;letter-spacing:-.4px}

@@ -362,3 +362,17 @@ html[data-theme="dark"] footer .foot-brand{color:#e8efe9}
 @media(max-width:1023px){footer{margin:8px 12px 28px;padding:22px 18px;border-radius:22px}}
 @media(max-width:1023px){.sb-brand b{font-size:20px;line-height:1.3}#nav{padding-top:104px}}
 @media(min-width:1024px){header .logo{font-size:21px;line-height:1.3}}
+
+/* 看板娘完整适配 2026-12-31：去 widget 自带 translateY(25px) 下沉（只露一半的元凶），
+   手机缩小抬高、画布等比完整入框、不拦截按钮点击，页尾留白可滚出遮挡区 */
+html body #waifu{transform:none!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+html body #waifu:hover{transform:none!important}
+html body #waifu #waifu-canvas,html body #waifu canvas,html body #live2d{aspect-ratio:1/1;height:auto!important}
+@media(max-width:1023px){
+ html body #waifu{--cw:min(118px,32vw);--ct:min(168px,52vw);--cf:12px;left:4px!important;right:auto!important;z-index:30;pointer-events:none}
+ html body #waifu #waifu-tool{pointer-events:auto}
+ body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:480px){html body #waifu{--cw:min(108px,30vw)}}
+@media(max-width:360px){html body #waifu{--cw:min(96px,30vw);--ct:min(150px,54vw)}}
+@media(max-height:500px) and (max-width:1023px){html body #waifu{--cw:min(92px,26vh)}body{padding-bottom:104px}}

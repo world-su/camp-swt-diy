@@ -950,17 +950,28 @@ if($('mapList')){
  var lb=document.getElementById('langBtn');if(lb)lb.addEventListener('click',function(){setTimeout(render,60);});
 })();
 
-/* 站名中英：营地与暑期工作领航者 / Camp&SWT Leader */
+/* 站名中英：营地与暑期工作领航者 / Camp&SWT Leader
+   站名元素标 data-no-i18n，防词典把「营地」单独译成 Camps 造成混排；
+   每次按当前语言精确赋值（连混排残留也一并纠正）。 */
 (function(){
+ var ZH='营地与暑期工作领航者',EN='Camp&SWT Leader',MIX='Camps与暑期工作领航者';
  function render(){
   var en=window.__campLang&&window.__campLang()==='en';
-  var from=en?'营地与暑期工作领航者':'Camp&SWT Leader';
-  var to=en?'Camp&SWT Leader':'营地与暑期工作领航者';
-  document.querySelectorAll('header .logo,.sb-brand b,footer .foot-brand,footer b').forEach(function(e){
-   if(e.textContent.indexOf(from)>-1)e.textContent=e.textContent.split(from).join(to);});
-  if(document.title.indexOf(from)>-1)document.title=document.title.split(from).join(to);
+  var name=en?EN:ZH;
+  document.querySelectorAll('header .logo,.sb-brand b').forEach(function(e){
+   e.setAttribute('data-no-i18n','');
+   var t='🏕️ '+name;
+   if(e.textContent!==t)e.textContent=t;});
+  document.querySelectorAll('footer .foot-brand b,footer b').forEach(function(e){
+   if([ZH,EN,MIX].indexOf(e.textContent.trim())<0)return;
+   e.setAttribute('data-no-i18n','');
+   if(e.textContent!==name)e.textContent=name;});
+  [ZH,EN,MIX].forEach(function(v){
+   if(v!==name&&document.title.indexOf(v)>-1)document.title=document.title.split(v).join(name);});
  }
- document.addEventListener('DOMContentLoaded',function(){setTimeout(render,80);});
- var lb=document.getElementById('langBtn');if(lb)lb.addEventListener('click',function(){setTimeout(render,120);});
+ render();
+ document.addEventListener('DOMContentLoaded',function(){render();setTimeout(render,80);});
+ var lb=document.getElementById('langBtn');
+ if(lb)lb.addEventListener('click',function(){setTimeout(render,30);setTimeout(render,160);});
  setTimeout(render,300);
 })();

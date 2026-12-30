@@ -1,7 +1,7 @@
 // Camp SWT DIY 独立后端（与 SuLink 分开存账号）
 // Cloudflare Worker + D1。环境变量：JWT_SECRET、MAILJET_API_KEY、MAILJET_SECRET_KEY、MAIL_FROM
 const PBKDF2_ITER = 10000; // 免费版 CPU 限制，10000 次约 3.6ms
-const ADMIN_USERS = ['world.su', 'sushuai2004'];
+const ADMIN_USERS = ['world.su'];
 const enc = new TextEncoder();
 
 function corsHeaders(req) {

@@ -198,3 +198,11 @@ html[data-theme="dark"] .badge.st-3,html[data-theme="dark"] .badge.st-4{color:#1
 #mapEl .leaflet-container{font:inherit;background:#e8efe9}
 #mapEl .leaflet-popup-content{font-size:14px;line-height:1.5}
 html[data-theme="dark"] #mapEl .leaflet-tile{filter:brightness(.82) saturate(.85)}
+
+/* hero CTA pair: same capsule, solid primary + outline secondary */
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.hero-cta .btn{border-radius:999px;padding:14px 26px;font-size:16px;line-height:1.2;min-height:52px;display:inline-flex;align-items:center;justify-content:center}
+.btn.hero-main{background:#14532d;color:#fff;border:2px solid #14532d}
+.btn.hero-sub{background:transparent;color:#14532d;border:2px solid #14532d}
+html[data-theme="dark"] .btn.hero-main{background:#22c55e;color:#06240f;border-color:#22c55e}
+html[data-theme="dark"] .btn.hero-sub{background:transparent;color:#e8efe9;border-color:#5b7a63}

@@ -48,7 +48,32 @@ details.card{margin:10px 0}details.card summary{cursor:pointer;font-weight:800;f
 .warn{background:#fef2f2;border-color:#b91c1c}.tip{background:#f0fdf4}
 ul.tight{line-height:1.8;margin:6px 0;padding-left:20px}
 @media(prefers-reduced-motion:reduce){.hero .slide{transition:none}}
-</style></head><body>
+</style>
+<style id="lookcamp-style">
+body{background:#f7f7f5}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;transform:rotate(-12deg);opacity:.055;font-size:26px;font-weight:800;line-height:2.2;letter-spacing:.08em;color:#444;white-space:pre-wrap;word-break:break-all}
+header{position:sticky;top:12px;z-index:50;margin:12px auto;max-width:1180px;border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);border:1px solid #e5e5e0;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:8px 14px}
+#authBtn{background:#111!important;color:#fff!important;border-radius:999px}
+main{position:relative;z-index:1}
+.hero2{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:54px 10px 30px}
+.hero2 h1{font-size:58px;line-height:1.08;margin:0;color:#111;letter-spacing:-.02em}
+.hero2 .grad{background:linear-gradient(90deg,#2563eb,#8b5cf6,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 p{font-size:18px;color:#555;line-height:1.7}
+.btn.black{background:#111;color:#fff;border-radius:999px;padding:14px 26px;font-size:16px}
+#flagCanvas{width:100%;max-width:520px;aspect-ratio:1.7;display:block;margin:auto;animation:flagFloat 5s ease-in-out infinite}
+@keyframes flagFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.stat{background:#fff;border:1px solid #e7e7e2;border-radius:20px;padding:22px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.04)}
+.stat b{font-size:40px;color:#14532d}.stat span{display:block;color:#666;margin-top:4px}
+.diag{background:linear-gradient(120deg,#111,#1e3a2a);color:#fff;border-radius:26px;padding:30px;margin:18px 0}
+.diag h2{margin-top:0}.chip{display:inline-block;margin:6px;padding:10px 16px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:#fff;cursor:pointer}
+.chip.on{background:#f7b500;color:#111;border-color:#f7b500;font-weight:700}
+.diag select{padding:12px;border-radius:12px;margin:6px}
+.quick{display:flex;gap:10px;margin:16px 0}.quick input{flex:1;padding:16px;border-radius:999px;border:2px solid #ddd;font-size:16px}
+@media(max-width:700px){.hero2{grid-template-columns:1fr;padding:30px 4px 16px}.hero2 h1{font-size:36px}#flagCanvas{max-width:320px}.stats{grid-template-columns:repeat(2,1fr)}header{border-radius:24px}}
+@media(prefers-reduced-motion:reduce){#flagCanvas{animation:none}}
+</style>
+</head><body>
 <header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span>
 <nav id="nav">
 <button data-p="home" class="on">首页</button><button data-p="find">找营地/岗位</button><button data-p="sponsors">赞助商</button>
@@ -58,6 +83,26 @@ ul.tight{line-height:1.8;margin:6px 0;padding-left:20px}
 <span style="flex:1"></span><span id="who"></span><button class="btn yellow" id="authBtn">登录 / 注册</button></header>
 <main>
 <section class="page on" id="page-home">
+
+<div class="hero2"><div><h1>自己找营地，<br><span class="grad">自己拿 Offer</span></h1>
+<p>J-1 Camp Counselor + SWT DIY · 省掉中介匹配费 · 纯公益免费</p>
+<button class="btn black" onclick="document.getElementById('diag').scrollIntoView({behavior:'smooth'})">1分钟选营匹配诊断 →</button>
+<button class="btn" onclick="go('sponsors')">看哪些赞助商支持 DIY</button></div>
+<div><canvas id="flagCanvas" width="760" height="450" aria-label="像素点阵美国国旗"></canvas></div></div>
+<div class="quick"><input id="homeQ" placeholder="快速搜营地/岗位名称，如 Virginia、酒店、游泳…" onkeydown="if(event.key==='Enter')homeSearch()"><button class="btn black" onclick="homeSearch()">搜索</button></div>
+<div class="stats" id="stats">
+<div class="stat"><b><span data-count="5">0</span>+</b><span>数据源</span></div>
+<div class="stat"><b data-count="10">0</b><span>赞助商收录（家）</span></div>
+<div class="stat"><b data-count="7">0</b><span>官网明示支持 DIY（家）</span></div>
+<div class="stat"><b data-count="6">0</b><span>营地/岗位条目（示例已标注）</span></div>
+<div class="stat"><b data-count="10">0</b><span>功能页面与工具</span></div></div>
+<div class="diag" id="diag"><h2>⚡ 1分钟选营匹配诊断</h2>
+<p>第1步：选你的技能（最多3个）</p><div id="diagSkills"></div>
+<p>第2步：选偏好</p>
+<select id="diagKind"><option value="camp">Camp Counselor</option><option value="swt">SWT 岗位</option></select>
+<select id="diagState"><option value="">全部州</option></select>
+<button class="btn yellow" onclick="diagGo()">第3步：出推荐结果 →</button>
+<div id="diagOut"></div></div>
 <div class="hero" id="hero">
 <img class="slide on" src="images/hero1.jpg" alt="美国夏令营湖边小木屋与独木舟">
 <img class="slide" src="images/hero2.jpg" alt="营员夜晚围篝火" loading="lazy">
@@ -425,4 +470,33 @@ async function adminSave(ev){
  }catch(e){}
  if(token){try{me=(await api('/api/me')).user;localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();}catch(e){}}
 })();
-</script></body></html>
+</script>
+<script id="lookcamp-js">
+document.body.style.setProperty('--wm','1');
+(function(){const st='美国 ALABAMA 阿拉巴马 · ALASKA 阿拉斯加 · ARIZONA 亚利桑那 · ARKANSAS 阿肯色 · CALIFORNIA 加利福尼亚 · COLORADO 科罗拉多 · CONNECTICUT 康涅狄格 · DELAWARE 特拉华 · FLORIDA 佛罗里达 · GEORGIA 佐治亚 · HAWAII 夏威夷 · IDAHO 爱达荷 · ILLINOIS 伊利诺伊 · INDIANA 印第安纳 · IOWA 艾奥瓦 · KANSAS 堪萨斯 · KENTUCKY 肯塔基 · LOUISIANA 路易斯安那 · MAINE 缅因 · MARYLAND 马里兰 · MASSACHUSETTS 马萨诸塞 · MICHIGAN 密歇根 · MINNESOTA 明尼苏达 · MISSISSIPPI 密西西比 · MISSOURI 密苏里 · MONTANA 蒙大拿 · NEBRASKA 内布拉斯加 · NEVADA 内华达 · NEW HAMPSHIRE 新罕布什尔 · NEW JERSEY 新泽西 · NEW MEXICO 新墨西哥 · NEW YORK 纽约 · NORTH CAROLINA 北卡罗来纳 · NORTH DAKOTA 北达科他 · OHIO 俄亥俄 · OKLAHOMA 俄克拉荷马 · OREGON 俄勒冈 · PENNSYLVANIA 宾夕法尼亚 · RHODE ISLAND 罗德岛 · SOUTH CAROLINA 南卡罗来纳 · SOUTH DAKOTA 南达科他 · TENNESSEE 田纳西 · TEXAS 得克萨斯 · UTAH 犹他 · VERMONT 佛蒙特 · VIRGINIA 弗吉尼亚 · WASHINGTON 华盛顿 · WEST VIRGINIA 西弗吉尼亚 · WISCONSIN 威斯康星 · WYOMING 怀俄明 · ';const el=document.createElement('div');el.textContent=(st.repeat(6));el.style.cssText='position:fixed;inset:-25%;z-index:0;pointer-events:none;transform:rotate(-12deg);opacity:.05;font-size:24px;font-weight:800;line-height:2.1;color:#333;overflow:hidden';document.body.prepend(el);})();
+function homeSearch(){$('q').value=$('homeQ').value.trim();go('find');renderCamps();}
+let diagSel=new Set();
+(function(){const skills=[...new Set(CAMPS.flatMap(c=>c.skills))];
+$('diagSkills').innerHTML=skills.map(s=>`<button class="chip" onclick="diagChip(this,'${s}')">${s}</button>`).join('');
+[...new Set(CAMPS.map(c=>c.state))].forEach(s=>$('diagState').innerHTML+=`<option>${s}</option>`);})();
+function diagChip(btn,s){if(diagSel.has(s)){diagSel.delete(s);btn.classList.remove('on');}
+else{if(diagSel.size>=3){alert('最多选3个技能');return;}diagSel.add(s);btn.classList.add('on');}}
+function diagGo(){const kind=$('diagKind').value,st=$('diagState').value,skills=[...diagSel];
+const scored=CAMPS.filter(c=>c.kind===kind&&(!st||c.state===st)).map(c=>({c,score:c.skills.filter(x=>skills.includes(x)).length})).sort((a,b)=>b.score-a.score);
+$('diagOut').innerHTML='<h3>为你推荐</h3>'+(scored.length?scored.map(({c,score})=>`<p>${score?'⭐'.repeat(score):'·'} ${esc(c.name)}（${esc(c.state)}）</p>`).join(''):'<p>这个组合暂无条目，换个州试试。</p>')
++'<button class="btn yellow" onclick="diagToFind()">去找营地看全部 →</button> <button class="btn" onclick="diagToMatch()">打开智能匹配</button>';}
+function diagToFind(){$('fKind').value=$('diagKind').value;$('fState').value=$('diagState').value;$('q').value=[...diagSel][0]||'';go('find');renderCamps();}
+function diagToMatch(){$('mKind').value=$('diagKind').value;$('mSkills').value=[...diagSel].join(',');go('match');doMatch();}
+new IntersectionObserver((es,obs)=>{es.forEach(e=>{if(!e.isIntersecting)return;obs.disconnect();
+document.querySelectorAll('#stats b').forEach(b=>{const end=+b.dataset.count;let cur=0;const t=setInterval(()=>{cur++;b.textContent=cur;if(cur>=end)clearInterval(t);},90);});});},{threshold:.3}).observe($('stats'));
+(function(){const cv=$('flagCanvas'),ctx=cv.getContext('2d');const cols=38,rows=26,cw=cv.width/cols,ch=cv.height/rows;let phase=0;
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let col;
+if(x<15&&y<14)col='#1e3a8a';else col=(Math.floor(y/2)%2===0)?'#dc2626':'#cbd5e1';
+const wave=Math.sin((x/cols)*Math.PI*2+phase)*3;
+ctx.fillStyle=col;ctx.beginPath();ctx.arc(x*cw+cw/2,y*ch+ch/2+wave,Math.min(cw,ch)*.38,0,7);ctx.fill();
+if(x<15&&y<14&&(x+y)%3===0){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x*cw+cw/2,y*ch+ch/2+wave,2.4,0,7);ctx.fill();}}
+phase+=.04;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw);}
+draw();})();
+</script>
+</body></html>

@@ -551,3 +551,16 @@ html,body{transform:none!important;filter:none!important;perspective:none!import
  html[lang="en"] .head-r .btn{font-size:10px;padding:4px 5px}
  html[lang="en"] #menuBtn{width:32px;height:32px}
 }
+
+/* 管理员用户列表卡片式 2026-12-31 手机不挤不竖排 */
+#adminUserList{display:grid;gap:10px;margin-top:10px}
+.admin-user{border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:12px 14px;min-width:0}
+.au-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.au-main b{word-break:break-all}
+.au-status{flex:none;white-space:nowrap;font-size:13px;font-weight:700;color:#15803d}
+.au-status.banned{color:#b91c1c}
+.au-email{word-break:break-all;margin-top:4px}
+.au-meta{opacity:.75;font-size:13px;margin-top:4px;white-space:nowrap}
+.au-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.au-actions .btn{white-space:nowrap;flex:1 1 auto}
+@media(min-width:761px){#adminUserList{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}

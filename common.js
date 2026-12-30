@@ -43,7 +43,7 @@ function curFile(){const f=location.pathname.split('/').pop();return f||'index.h
 function go(p){const f=PAGE_FILE[p];if(f&&f!==curFile()){location.href=f+'#'+p;return;}
 const el=$('page-'+p);if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth'});}
 document.querySelectorAll('#nav a').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-if(p==='admin')loadAdmin(); if(p==='apps')loadApps();}
+if(p==='admin'){const sec=$('adminSection');if(sec)setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),50);loadAdmin();} if(p==='apps')loadApps();}
 function renderCamps(){if(!$('campList'))return;
  const q=$('q').value.toLowerCase(),k=$('fKind').value,st=$('fState').value,sk=$('fSkill').value;
  const SYN={'酒店':'客房服务 餐饮服务 宾客服务 前台 度假村 hotel','hotel':'客房服务 餐饮服务 宾客服务 前台','swimming':'游泳','basketball':'篮球','lifeguard':'救生员','cooking':'烹饪','retail':'零售','sailing':'帆船','tennis':'网球','soccer':'足球','dance':'舞蹈','arts':'艺术','crafts':'艺术手工','horse':'马术','golf':'高尔夫','climbing':'攀岩 绳索'};const qq=q+(SYN[q]?' '+SYN[q]:'');const terms=qq.split(/\s+/).filter(Boolean);
@@ -122,7 +122,7 @@ async function api(path,opts={}){
  let r=null;
  for(const base of bases){
   try{
-   const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),10000);
+   const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),opts.timeoutMs||10000);
    try{r=await fetch(base+path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined,signal:ctl.signal});}
    finally{clearTimeout(timer);}
    preferredApiBase=base;break; /* 拿到 HTTP 响应（含报错）算连通，不重试备用地址，避免 POST 重复提交 */
@@ -143,7 +143,10 @@ $('authBtn').onclick=()=>{if(me){token='';me=null;localStorage.removeItem('camp_
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('primary',x===b));
  ['login','register','forgot'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'':'none');});
-function authOk(d){token=d.token;me=d.user;localStorage.setItem('camp_token',token);localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();if($('authDlg'))$('authDlg').close();loadFavs();loadApps();alert('欢迎，'+me.username);}
+function authOk(d){token=d.token;me=d.user;localStorage.setItem('camp_token',token);localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();if($('authDlg'))$('authDlg').close();loadFavs();loadApps();
+ const msg=$('authMsg');if(msg)msg.textContent='✅ 欢迎，'+me.username+'，已登录'+(me.isAdmin?'（管理员）':'')+'。';
+ if(me.isAdmin&&$('adminSection')){loadAdmin();setTimeout(()=>$('adminSection').scrollIntoView({behavior:'smooth'}),80);return;}
+ if(curFile()==='account.html'){setTimeout(()=>{location.href='index.html';},600);}}
 async function doLogin(ev){
  if(!markErr('lAccount',!$('lAccount').value.trim())){$('authMsg').textContent='先填用户名或邮箱。';return;}
  if(!markErr('lPw',!$('lPw').value)){$('authMsg').textContent='先填密码。';return;}
@@ -519,38 +522,46 @@ if($('hrQ'))hrShow();
 if($('langBtn'))$('langBtn').addEventListener('click',()=>setTimeout(()=>{if(hrLast)hrRender(hrLast);if($('hrHintOut')&&$('hrHintOut').textContent)hrHint(true);renderHrReport();},80));
 /*HR-SCORE-END*/
 
-async function loadAdmin(){if(!$('adminOut'))return;
+let adminLoading=false,adminLoaded=false;
+async function loadAdmin(force){if(!$('adminOut'))return;
  if(!me||!me.isAdmin){$('adminOut').textContent='只有管理员能看。';return;}
+ if(adminLoading||(adminLoaded&&!force))return;
+ adminLoading=true;$('adminOut').innerHTML='<p class="muted">加载用户列表中…</p>';
  try{
-  const [stats,users]=await Promise.all([api('/api/admin/stats'),api('/api/admin/users')]);
+  const [stats,users]=await Promise.all([api('/api/admin/stats',{timeoutMs:5000}),api('/api/admin/users',{timeoutMs:5000})]);
   window.__adminUsers=users.users||[];
   $('adminOut').innerHTML=`<div class="grid"><div class="card"><h3>用户 ${stats.users}</h3><p>已封 ${window.__adminUsers.filter(u=>u.banned).length}</p></div><div class="card"><h3>申请 ${stats.applications}</h3><p>${(stats.byStatus||[]).map(s=>esc(s.status)+' '+s.c).join(' · ')}</p></div></div>
   <div class="card"><h3>用户列表</h3><input id="adminUserSearch" placeholder="搜索用户名 / 邮箱" oninput="renderAdminUsers()"><div id="adminUserList"></div></div>`;
-  renderAdminUsers();
- }catch(e){$('adminOut').textContent=e.message;}
+  renderAdminUsers();adminLoaded=true;
+ }catch(e){adminLoaded=false;$('adminOut').innerHTML='<p class="msg">加载失败：'+esc(e.message)+' </p><button class="btn primary" onclick="loadAdmin(true)">重试</button>';}
+ finally{adminLoading=false;}
 }
 function renderAdminUsers(){const q=(($('adminUserSearch')||{}).value||'').toLowerCase();const list=(window.__adminUsers||[]).filter(u=>!q||u.username.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
  $('adminUserList').innerHTML=list.length?`<table><tr><th>用户名</th><th>邮箱</th><th>注册时间</th><th>状态</th><th>操作</th></tr>${list.map(u=>`<tr><td>${esc(u.username)}${u.username==='world.su'?'（管理员）':''}</td><td>${esc(u.email)}</td><td>${new Date(u.created_at*1000).toLocaleDateString()}</td><td>${u.banned?'已封号':'正常'}</td><td>${u.username==='world.su'?'—':`<button class="btn" onclick="adminUserAction(${u.id},'${u.banned?'unban':'ban'}')">${u.banned?'解封':'封号'}</button> <button class="btn" onclick="adminResetPw(${u.id})">重置密码</button> <button class="btn" onclick="adminUserAction(${u.id},'delete')">删用户</button>`}</td></tr>`).join('')}</table>`:'<p>没有符合的用户</p>';}
+addEventListener('hashchange',()=>{if(location.hash==='#admin'&&$('adminSection')){$('adminSection').scrollIntoView({behavior:'smooth'});if(me&&me.isAdmin)loadAdmin();}});
 async function adminUserAction(id,action){const u=(window.__adminUsers||[]).find(x=>x.id===id);const label={ban:'封号',unban:'解封',delete:'删除用户'}[action];
  if(!confirm('确认'+label+' '+u.username+'？'+(action==='delete'?'其申请和收藏一并删除，不可恢复。':'')))return;
- try{await api('/api/admin/users/'+action,{method:'POST',body:{id}});$('adminMsg').textContent='已'+label+' '+u.username;loadAdmin();}catch(e){$('adminMsg').textContent=e.message;}}
+ try{await api('/api/admin/users/'+action,{method:'POST',body:{id}});$('adminMsg').textContent='已'+label+' '+u.username;loadAdmin(true);}catch(e){$('adminMsg').textContent=e.message;}}
 async function adminResetPw(id){const u=(window.__adminUsers||[]).find(x=>x.id===id);const pw=prompt('给 '+u.username+' 设新密码（至少6位）');if(!pw)return;if(pw.length<6){alert('密码至少6位');return;}
  try{await api('/api/admin/users/reset-password',{method:'POST',body:{id,password:pw}});$('adminMsg').textContent='已重置 '+u.username+' 的密码';}catch(e){$('adminMsg').textContent=e.message;}}
 (async()=>{
  fillFilters();renderCamps();renderSponsors();renderAuth();loadApps();loadFavs();
  const hp=location.hash.slice(1);if(hp&&PAGE_FILE[hp]&&PAGE_FILE[hp]!==curFile()){location.replace(PAGE_FILE[hp]+'#'+hp);return;}
-if(hp&&$('page-'+hp)){const el=$('page-'+hp);setTimeout(()=>el.scrollIntoView(),50);if(hp==='admin')loadAdmin();}
+if(hp==='admin'&&$('adminSection')){setTimeout(()=>$('adminSection').scrollIntoView(),50);if(me&&me.isAdmin)loadAdmin();}
+else if(hp&&$('page-'+hp)){const el=$('page-'+hp);setTimeout(()=>el.scrollIntoView(),50);}
 const qs=new URLSearchParams(location.search);
 if($('q')&&qs.get('q'))$('q').value=qs.get('q');
 if($('fKind')&&qs.get('kind'))$('fKind').value=qs.get('kind');
 if($('fState')&&qs.get('state'))$('fState').value=qs.get('state');
 if($('campList'))renderCamps();
 if($('mKind')&&qs.get('kind')){$('mKind').value=qs.get('kind');if(qs.get('skills'))$('mSkills').value=qs.get('skills');doMatch();}
+ if(token){try{me=(await api('/api/me')).user;localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();loadFavs();loadApps();applyQuickAdd();if(me.isAdmin&&$('adminSection'))loadAdmin();}catch(e){}}
+(async()=>{
  try{const d=await api('/api/data');window.__campData=d.data||{};if(window.__syncStats)window.__syncStats();
   if(Array.isArray(d.data.sponsors)&&d.data.sponsors.length){SPONSORS=d.data.sponsors;renderSponsors();}
   if(Array.isArray(d.data.camps)&&d.data.camps.length){CAMPS=d.data.camps;if($('fState')){$('fState').innerHTML='<option value="">全部州</option>';$('fSkill').innerHTML='<option value="">全部技能</option>';}fillFilters();renderCamps();}
  }catch(e){}
- if(token){try{me=(await api('/api/me')).user;localStorage.setItem('camp_user',JSON.stringify(me));renderAuth();loadFavs();loadApps();applyQuickAdd();}catch(e){}}
+})();
 })();
 
 
@@ -1014,11 +1025,11 @@ if($('mapList')){
  var btn=document.createElement('button');btn.id='menuBtn';btn.type='button';btn.textContent='☰';btn.setAttribute('aria-label','菜单');btn.setAttribute('aria-expanded','false');
  header.insertBefore(btn,header.firstChild);
  var brand=document.createElement('div');brand.className='sb-brand';
- brand.innerHTML='<b>🏕️ Camp&SWT Leader</b><span class="sb-sub">J-1 Camp Counselor + SWT<br>纯公益 · 免费</span>';
+ brand.innerHTML='<b>🏕️ Camp&SWT Leader</b><span class="sb-sub">J-1 Camp Counselor + SWT</span>';
  header.appendChild(brand);
  var ov=document.createElement('div');ov.id='sbOverlay';header.appendChild(ov);
  var foot=document.createElement('div');foot.className='sb-foot';
- foot.innerHTML='纯公益免费<br>不冒充 sponsor，不承诺下签<br>Camp Counselor + SWT DIY';
+ foot.innerHTML='不冒充 sponsor，不承诺下签<br>Camp Counselor + SWT DIY';
  header.appendChild(foot);
  function set(open){document.body.classList.toggle('sb-open',open);btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'✕':'☰';}
  btn.onclick=function(){set(!document.body.classList.contains('sb-open'));};

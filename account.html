@@ -16,9 +16,7 @@
 <div style="display:flex;gap:8px"><input id="fCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('forgot',event)">发码</button></div>
 <input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot(event)">重置密码</button></div>
 <p class="msg" id="authMsg"></p></div></section><section id="adminSection" style="display:none"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
-<div class="card"><h3>改赞助商分类 / 营地数据</h3><p>粘贴 JSON 数组保存到后端，保存后全站生效。</p>
-<select id="adminKey"><option value="sponsors">sponsors</option><option value="camps">camps</option><option value="changelog">changelog</option></select>
-<textarea id="adminJson" rows="8"></textarea><button class="btn primary" onclick="adminSave(event)">保存</button><p class="msg" id="adminMsg"></p></div></section>
+<p class="msg" id="adminMsg"></p></section>
 </main>
 <footer><p><b>Camp&SWT Leader</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
 <p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>

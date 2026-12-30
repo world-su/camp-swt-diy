@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录注册 · Camp SWT DIY</title>
+<meta name="description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
+<link rel="stylesheet" href="common.css"></head>
+<body>
+<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="match.html#apps" class="">我的申请</a><a data-p="tools" href="tools.html" class="">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="cost" href="guide.html#cost" class="">费用明细</a><a data-p="pitfalls" href="guide.html#pitfalls" class="">选岗避坑</a><a data-p="faq" href="guide.html#faq" class="">常见问题</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
+<main><section class="page on" id="page-account"><h2>登录 / 注册</h2><div class="card" style="max-width:520px"><h3>登录 / 注册</h3><p>本站独立账号，用户名或邮箱登录，注册用邮箱验证码。</p>
+<div class="tabs"><button class="btn primary" data-tab="login">登录</button><button class="btn" data-tab="register">注册</button><button class="btn" data-tab="forgot">找回密码</button></div>
+<div id="tab-login"><input id="lAccount" placeholder="用户名 / 邮箱"><input id="lPw" type="password" placeholder="密码">
+<button class="btn primary" style="width:100%" onclick="doLogin(event)">登录</button></div>
+<div id="tab-register" style="display:none"><input id="rUser" placeholder="用户名"><input id="rEmail" placeholder="邮箱">
+<div style="display:flex;gap:8px"><input id="rCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('register',event)">发码</button></div>
+<input id="rPw" type="password" placeholder="设密码（至少6位）"><button class="btn primary" style="width:100%" onclick="doRegister(event)">注册</button></div>
+<div id="tab-forgot" style="display:none"><input id="fEmail" placeholder="注册邮箱">
+<div style="display:flex;gap:8px"><input id="fCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('forgot',event)">发码</button></div>
+<input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot(event)">重置密码</button></div>
+<p class="msg" id="authMsg"></p></div></section><section class="page on" id="page-admin"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
+<div class="card"><h3>改赞助商分类 / 营地数据</h3><p>粘贴 JSON 数组保存到后端，保存后全站生效。</p>
+<select id="adminKey"><option value="sponsors">sponsors</option><option value="camps">camps</option><option value="changelog">changelog</option></select>
+<textarea id="adminJson" rows="8"></textarea><button class="btn primary" onclick="adminSave(event)">保存</button><p class="msg" id="adminMsg"></p></div></section>
+</main>
+<footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
+<p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>
+<p>本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。</p></footer>
+<button id="toTop" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script src="common.js"></script>
+<script src="https://l2d.8845.top/loads.js"></script>
+</body></html>

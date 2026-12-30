@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具箱 · Camp SWT DIY</title>
+<meta name="description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
+<link rel="stylesheet" href="common.css"></head>
+<body>
+<header><span class="logo">🏕️ Camp SWT DIY</span><span class="tag">纯公益 · 免费</span><nav id="nav"><a data-p="home" href="index.html" class="">首页</a><a data-p="find" href="find.html" class="">找营地/岗位</a><a data-p="sponsors" href="sponsors.html" class="">赞助商</a><a data-p="match" href="match.html" class="">智能匹配</a><a data-p="apps" href="match.html#apps" class="">我的申请</a><a data-p="tools" href="tools.html" class="on">工具箱</a><a data-p="guide" href="guide.html" class="">DIY指南</a><a data-p="cost" href="guide.html#cost" class="">费用明细</a><a data-p="pitfalls" href="guide.html#pitfalls" class="">选岗避坑</a><a data-p="faq" href="guide.html#faq" class="">常见问题</a><a data-p="admin" href="account.html#admin" class="" id="adminNav" style="display:none">管理员</a></nav><span class="head-r"><span id="who"></span><button class="btn" id="langBtn" aria-label="Language">EN</button><button class="btn" id="themeBtn" aria-label="Theme">🌙</button><button class="btn yellow" id="authBtn">登录 / 注册</button></span></header>
+<main><section class="page on" id="page-tools"><h2>工具箱</h2><div class="grid">
+<div class="card"><h3>费用计算器（USD）</h3>
+<label>Sponsor 费</label><input id="cSponsor" type="number" value="685">
+<label>机票</label><input id="cFlight" type="number" value="900">
+<label>其他（体检/背景/零花）</label><input id="cOther" type="number" value="300">
+<p>SEVIS $35 + 签证 $185 固定计入。</p><h3 id="cTotal"></h3></div>
+<div class="card"><h3>DIY 时间线清单</h3><ol>
+<li>9-12月：定类别，筛营地/岗位，备简历+自我介绍视频</li><li>12-3月：投递面试，拿书面 offer</li>
+<li>拿 offer 后：找支持 DIY 的 sponsor，交材料等 DS-2019</li><li>交 SEVIS、填 DS-160、面签</li>
+<li>面签过：买机票、保险、背景调查/体检</li><li>入境后向 sponsor 报到，SEVIS check-in</li></ol></div>
+<div class="card"><h3>HR 模拟面试（英文）</h3><p id="hrQ"></p>
+<textarea id="hrA" rows="3" placeholder="用英文写你的回答"></textarea>
+<button class="btn" onclick="hrNext()">下一题</button> <button class="btn" onclick="hrHint()">看参考答法</button><p id="hrHintOut"></p></div>
+</div></section>
+</main>
+<footer><p><b>Camp SWT DIY</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
+<p>联系：WhatsApp world.su · 邮箱 <a href="mailto:world.su@outlook.com">world.su@outlook.com</a></p>
+<p>本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。</p></footer>
+<button id="toTop" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script src="common.js"></script>
+<script src="https://l2d.8845.top/loads.js"></script>
+</body></html>

@@ -314,9 +314,9 @@ function hrScore(text,idx,bank){
   missingKeys:q.k.filter((g,i)=>!keyHit[i]),missingPoints:q.p.filter((g,i)=>!pointHit[i]),structParts,q};
 }
 function hrShow(){if(!$('hrQ'))return;$('hrQ').textContent='Q'+(hrI+1)+'/'+HR.length+': '+HR[hrI].q;
- if($('hrHintOut'))$('hrHintOut').textContent='';if($('hrScoreOut'))$('hrScoreOut').innerHTML='';hrLast=null;}
+ if($('hrHintOut')){$('hrHintOut').textContent='';$('hrHintOut').dataset.open='';}if($('hrScoreOut'))$('hrScoreOut').innerHTML='';hrLast=null;}
 function hrNext(){hrI=(hrI+1)%HR.length;if($('hrA'))$('hrA').value='';hrShow();if($('hrA'))$('hrA').focus();}
-function hrHint(){if($('hrHintOut'))$('hrHintOut').innerHTML='<b>'+hrT('参考答法','Sample answer')+':</b> '+esc(HR[hrI].s)+'<br><span class="muted">'+esc(hrT(HR[hrI].h,HR[hrI].he))+'</span>';}
+function hrHint(){const o=$('hrHintOut');if(!o)return;if(o.dataset.open==='1'){o.innerHTML='';o.dataset.open='';return;}o.innerHTML='<b>'+hrT('参考答法','Sample answer')+':</b> '+esc(HR[hrI].s)+'<br><span class="muted">'+esc(hrT(HR[hrI].h,HR[hrI].he))+'</span>';o.dataset.open='1';o.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function hrRender(r,outId){
  const out=$(outId||'hrScoreOut');if(!out)return;
  if(r.empty){out.innerHTML='<p style="color:#dc2626;font-weight:700">'+hrT('先用英文写几句再提交，空答不打分。','Write a few sentences in English first — empty answers are not scored.')+'</p>';return;}
@@ -676,9 +676,9 @@ k:[['目的真实','genuine purpose','purpose|exchange|confirmed'],['材料齐�
 p:[['确认的岗位','confirmed placement','camp|sponsor'],['材料清单','doc list','ds-2019|receipt'],['学生身份','student status','university|student'],['回国承诺','return','return home']]}];
 let visaI=0,visaLast=null;
 function visaShow(){if(!$('visaQ'))return;$('visaQ').textContent='Q'+(visaI+1)+'/'+VISA.length+': '+VISA[visaI].q;
- if($('visaHintOut'))$('visaHintOut').textContent='';if($('visaScoreOut'))$('visaScoreOut').innerHTML='';visaLast=null;}
+ if($('visaHintOut')){$('visaHintOut').textContent='';$('visaHintOut').dataset.open='';}if($('visaScoreOut'))$('visaScoreOut').innerHTML='';visaLast=null;}
 function visaNext(){visaI=(visaI+1)%VISA.length;if($('visaA'))$('visaA').value='';visaShow();if($('visaA'))$('visaA').focus();}
-function visaHint(){if($('visaHintOut'))$('visaHintOut').innerHTML='<b>'+t2('参考答法','Sample answer')+':</b> '+esc(VISA[visaI].s)+'<br><span class="muted">'+esc(t2(VISA[visaI].h,VISA[visaI].he))+'</span>';}
+function visaHint(){const o=$('visaHintOut');if(!o)return;if(o.dataset.open==='1'){o.innerHTML='';o.dataset.open='';return;}o.innerHTML='<b>'+t2('参考答法','Sample answer')+':</b> '+esc(VISA[visaI].s)+'<br><span class="muted">'+esc(t2(VISA[visaI].h,VISA[visaI].he))+'</span>';o.dataset.open='1';o.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function visaSubmit(){const r=hrScore($('visaA')?$('visaA').value:'',visaI,VISA);visaLast=r;hrRender(r,'visaScoreOut');
  if(r.empty&&$('visaA'))$('visaA').focus();}
 if($('visaQ'))visaShow();

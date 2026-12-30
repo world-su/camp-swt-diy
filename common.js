@@ -368,8 +368,7 @@ function hrRender(r,outId){
  +'<div style="height:10px;background:rgba(127,127,127,.25);border-radius:99px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+r.total+'%;background:'+(r.total>=80?'#22c55e':r.total>=60?'#f7b500':'#dc2626')+'"></div></div>'
  +r.parts.map(x=>'<p style="margin:6px 0"><b>'+esc(en?x.label[1]:x.label[0])+' '+x.score+'/'+x.max+'</b><br><span class="muted">'+esc(en?x.note[1]:x.note[0])+'</span></p>').join('')
  +'<p style="margin:8px 0"><b>'+(en?'Improve next':'改进建议')+':</b></p><ul style="margin:4px 0 4px 18px">'+tips.slice(0,5).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
- +extra
- +'<p style="margin:8px 0"><b>'+(en?'Sample answer':'参考答法')+':</b> '+esc(r.q.s)+'</p></div>';
+ +extra+'</div>';
 }
 function hrSubmit(){const r=hrScore($('hrA')?$('hrA').value:'',hrI);hrLast=r;hrRender(r);
  if(r.empty){if($('hrA'))$('hrA').focus();return;}

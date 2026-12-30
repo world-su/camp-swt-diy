@@ -238,3 +238,11 @@ html[data-theme="dark"] .e-bi-zh{color:#a8bfae}
 .tpl-zh-label{margin:10px 0 6px;font-weight:700}
 pre.tpl-zh{background:#eef6f0;border-style:solid;border-color:#b9d2bf;color:#33473a}
 html[data-theme="dark"] pre.tpl-zh{background:#101a13;border-color:#33503c;color:#c4d8c9}
+
+/* 深色可读性：浅色徽章/标签配深字 + 日期控件深色 */
+.badge.diy,.badge.full,.badge.unknown,.badge.sample,.tag{color:#17301f}
+html[data-theme="dark"] a{color:#7dd3fc}
+html[data-theme="dark"] #nav a,html[data-theme="dark"] .actions .btn,html[data-theme="dark"] .tool-entry{color:#e8efe9}
+html[data-theme="dark"] .back-link{color:#e8efe9}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] .diag select{background:#141c16;color:#e8efe9}

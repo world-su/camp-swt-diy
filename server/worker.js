@@ -6,7 +6,7 @@ const enc = new TextEncoder();
 
 function corsHeaders(req) {
   const origin = req.headers.get('Origin') || '';
-  const ok = /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const ok = origin === 'https://camp-swt-diy.pages.dev' || /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(origin) || /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   return {
     'Access-Control-Allow-Origin': ok ? origin : 'https://world-su.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
@@ -103,9 +103,12 @@ export default {
       if (path === '/api/register' && req.method === 'POST') {
         const username = String(body.username || '').trim(), email = String(body.email || '').trim().toLowerCase(), pw = String(body.password || '');
         if (!/^[A-Za-z0-9_.一-龥]{3,20}$/.test(username)) return err(req, '用户名 3-20 位，字母数字下划线点号。');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(req, '邮箱格式不对。');
         if (pw.length < 6) return err(req, '密码至少 6 位。');
         if (await env.DB.prepare('SELECT id FROM users WHERE username=? OR email=?').bind(username, email).first()) return err(req, '用户名或邮箱已被注册。');
-        if (!await checkCode(env, email, 'register', body.code)) return err(req, '验证码不对或已过期。');
+        // 管理员首次注册免邮箱验证码（新库无管理员号、发码审核中也能先建号）；账号已存在时上面的查重已拦截，之后走正常规则。普通用户仍须验证码。
+        const adminFirstRegister = ADMIN_USERS.includes(username);
+        if (!adminFirstRegister && !await checkCode(env, email, 'register', body.code)) return err(req, '验证码不对或已过期。');
         const info = await env.DB.prepare('INSERT INTO users(username,email,password_hash,created_at) VALUES(?,?,?,?)')
           .bind(username, email, await hashPassword(pw), Math.floor(Date.now() / 1000)).run();
         const u = { id: info.meta.last_row_id, username, email };

@@ -198,7 +198,7 @@ export default {
         try{await env.DB.prepare('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0').run();}catch(e){}
         if (path === '/api/admin/users') {
           const rows = await env.DB.prepare('SELECT id,username,email,created_at,banned FROM users ORDER BY id DESC LIMIT 500').all();
-          return json(req, { ok: true, users: rows.results });
+          return json(req, { ok: true, users: rows.results.map(r=>({ ...r, isAdmin: ADMIN_USERS.includes(r.username) })) });
         }
         if (['/api/admin/users/ban','/api/admin/users/unban','/api/admin/users/reset-password','/api/admin/users/delete'].includes(path) && req.method==='POST') {
           const target=await env.DB.prepare('SELECT id,username FROM users WHERE id=?').bind(body.id).first();

@@ -6,7 +6,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "camp-swt-db"
-database_id = "待填-D1-ID"
+database_id = "71dfb883-d04d-4fa6-b6b5-42ad352d6ba6"
 
 # 环境变量（控制台加密填，不要写进仓库）：
 # JWT_SECRET、MAILJET_API_KEY、MAILJET_SECRET_KEY、MAIL_FROM

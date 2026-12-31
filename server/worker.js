@@ -78,7 +78,7 @@ async function sendCode(env, email, purpose) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form.toString()
   });
-  const d = await r.json().catch(() => null); if (!r.ok || !d || d.result !== true) return { ok: false, error: '验证码发送失败，稍后再试。' };
+  const d = await r.json().catch(() => null); if (!r.ok || !d || d.result !== true) return { ok: false, error: '验证码发送失败，稍后再试。' + (d ? (' [' + (d.statusCode || r.status) + ' ' + (d.message || '') + ']') : '') };
   return { ok: true };
 }
 async function checkCode(env, email, purpose, code) {

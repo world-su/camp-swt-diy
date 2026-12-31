@@ -1,5 +1,5 @@
 // Camp SWT DIY 独立后端（与 SuLink 分开存账号）
-// Cloudflare Worker + D1。环境变量：JWT_SECRET、MAILJET_API_KEY、MAILJET_SECRET_KEY、MAIL_FROM
+// Cloudflare Worker + D1。环境变量：JWT_SECRET、SENDCLOUD_API_USER、SENDCLOUD_API_KEY、MAIL_FROM
 const PBKDF2_ITER = 10000; // 免费版 CPU 限制，10000 次约 3.6ms
 const ADMIN_USERS = ['world.su'];
 const enc = new TextEncoder();
@@ -68,17 +68,17 @@ async function authUser(req, env) {
 function publicUser(u) { return u ? { id: u.id, username: u.username, email: u.email, isAdmin: ADMIN_USERS.includes(u.username) } : null; }
 
 async function sendCode(env, email, purpose) {
-  if (!env.MAILJET_API_KEY || !env.MAILJET_SECRET_KEY || !env.MAIL_FROM)
+  if (!env.SENDCLOUD_API_USER || !env.SENDCLOUD_API_KEY || !env.MAIL_FROM)
     return { ok: false, error: '邮件服务审核中，验证码暂时发不出去，稍后再试。' };
   const code = String(Math.floor(100000 + Math.random() * 900000));
   await env.DB.prepare('INSERT INTO codes(email,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON CONFLICT(email,purpose) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0')
     .bind(email, purpose, await sha256(code), Math.floor(Date.now() / 1000) + 600).run();
-  const r = await fetch('https://api.mailjet.com/v3.1/send', {
+  const form = new URLSearchParams({ apiUser: env.SENDCLOUD_API_USER, apiKey: env.SENDCLOUD_API_KEY, from: env.MAIL_FROM || 'noreply@world-vpn.ccwu.cc', to: email, subject: 'Camp SWT DIY 验证码', html: `<p>您的验证码是 <b>${code}</b>，10 分钟内有效。</p>` }); const r = await fetch('https://api.sendcloud.net/apiv2/mail/send', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(env.MAILJET_API_KEY + ':' + env.MAILJET_SECRET_KEY) },
-    body: JSON.stringify({ Messages: [{ From: { Email: env.MAIL_FROM, Name: 'Camp SWT DIY' }, To: [{ Email: email }], Subject: 'Camp SWT DIY 验证码', TextPart: `你的验证码是 ${code}，10 分钟内有效。` }] })
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form.toString()
   });
-  if (!r.ok) return { ok: false, error: '验证码发送失败，稍后再试。' };
+  const d = await r.json().catch(() => null); if (!r.ok || !d || d.result !== true) return { ok: false, error: '验证码发送失败，稍后再试。' };
   return { ok: true };
 }
 async function checkCode(env, email, purpose, code) {

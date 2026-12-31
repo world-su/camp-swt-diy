@@ -1,0 +1,36 @@
+name: Keywords
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  kw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update keywords
+        run: |
+          python3 - <<'PY'
+          import re, glob, html, os
+          repo = os.environ.get('GITHUB_REPOSITORY','').split('/')[-1]
+          camp = 'Camp&SWT Leader,营地与暑期工作领航者,Summer Work and Travel,J1签证,J-1签证,美国J1,美国暑期打工,美国暑期工作,暑期打工旅游,暑期工作旅游,打工度假,美国打工度假,夏令营辅导员,美国夏令营,美国营地,营地工作,sponsor,J1 sponsor,DIY申请,自助申请,不找中介,免费公益,面签,J1面签,美国签证,DS-2019,SEVIS,BridgeUSA,ACA,CoolWorks,SummerJobs,岗位,雇主,营地招聘,SWT岗位,SWT雇主,赴美带薪实习,暑期赴美,美国暑假打工,大学生暑期打工,camp counselor jobs,summer camp jobs USA,J1 visa,exchange visitor,work and travel USA,summer work travel program,camp counselor program,sponsor list,DIY SWT,DIY camp counselor,美国国务院J1目录,营地地图,申请进度,邮件模板,HR面试,收入估算,费用计算,SWT,Camp Counselor,J1,赞助商,DIY,美国夏令营工作,SWT申请,营地辅导员'
+          sulink = 'SuLink Fast,速连VPN,翻墙,梯子,科学上网,Clash,Clash Mi,mihomo,住宅IP,家宽节点,住宅节点,机房节点,解锁,奈飞,Netflix,Disney+,ChatGPT,AI解锁,流媒体解锁,加速器,网络加速,Windows VPN,Windows加速器,代理,proxy,VLESS,hy2,Hysteria2,智能选线,全球节点,香港节点,日本节点,美国节点,台湾节点,新加坡节点,韩国节点,低延迟,高速稳定,不限量,便宜机场,性价比机场,Airport.Su,账号专线,智能节点,测速,出口IP,试用,邀请码,VPN,机场,节点,SuLink,速连,订阅链接,机场订阅'
+          kw = camp if repo == 'camp-swt-diy' else sulink
+          want = 65 if repo == 'camp-swt-diy' else 55
+          got = len(kw.split(','))
+          print(repo, got)
+          assert got == want, (got, want)
+          tag = '<meta name="keywords" content="' + html.escape(kw, quote=True) + '">'
+          for f in sorted(glob.glob('*.html')):
+              s = open(f, encoding='utf-8').read()
+              if re.search(r'<meta[^>]+name=["\']keywords["\'][^>]*>', s, re.I):
+                  s = re.sub(r'<meta[^>]+name=["\']keywords["\'][^>]*>', lambda m: tag, s, count=1, flags=re.I)
+              else:
+                  s = re.sub(r'(<title>.*?</title>)', lambda m: m.group(1) + '\n' + tag, s, count=1, flags=re.S|re.I)
+              open(f, 'w', encoding='utf-8').write(s)
+              print('keywords', f, got)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "SEO: expand keywords per page (Camp 65 / SuLink 55)"
+          git push

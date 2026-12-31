@@ -1,0 +1,60 @@
+name: SEO
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SEO
+        run: |
+          python3 - <<'PY'
+          import os, re, glob, html
+          repo = os.environ.get('GITHUB_REPOSITORY','world-su/sulink').split('/')[-1]
+          base = f'https://world-su.github.io/{repo}/'
+          if repo == 'camp-swt-diy':
+              site = 'Camp & SWT DIY'
+              sdesc = 'Camp & SWT DIY平台：美国夏令营营地与Summer Work Travel岗位搜索、匹配、申请指南与实用工具。'
+              generic = 'Camp,SWT,美国夏令营,Summer Work Travel,赴美带薪实习,营地辅导员,J1签证,DIY申请'
+              img = base + 'images/hero1.jpg'
+          else:
+              site = 'SuLink'
+              sdesc = 'SuLink机场订阅服务：稳定高速节点、Clash/Shadowrocket一键订阅、流量套餐与在线支持。'
+              generic = 'SuLink,机场订阅,Clash,Shadowrocket,节点订阅,订阅链接,流量套餐,代理节点'
+              img = base + 'taffy.png'
+          extra = {'index':'首页,官网','find':'岗位搜索,营地搜索','map':'营地地图,岗位分布','match':'岗位匹配,智能匹配','guide':'申请指南,攻略','sponsors':'Sponsor,赞助方,机构','tools':'实用工具','tool-cost':'费用计算,预算','tool-income':'收入计算,薪资','tool-visa':'签证,面签,DS-160','tool-email':'邮件模板,套磁','tool-hr':'HR联系,雇主','tool-timeline':'时间线,申请进度','tool-countdown':'倒计时','account':'账户,登录,注册','applications':'我的申请,投递记录','favorites':'我的收藏','nodes':'节点状态,线路,节点列表','support':'客服支持,帮助中心,联系我们'}
+          files = sorted(glob.glob('*.html'), key=lambda x: (x != 'index.html', x))
+          for f in files:
+              s = open(f, encoding='utf-8').read()
+              if 'rel="canonical"' in s:
+                  continue
+              tm = re.search(r'<title>(.*?)</title>', s, re.S | re.I)
+              title = re.sub(r'\s+', ' ', tm.group(1)).strip() if tm else site
+              dm = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']*)', s, re.I) or re.search(r'<meta[^>]+content=["\']([^"\']*)["\'][^>]+name=["\']description', s, re.I)
+              desc = dm.group(1).strip() if dm and dm.group(1).strip() else f'{title}｜{sdesc}'
+              stem = f[:-5]
+              kw = generic + (',' + extra[stem] if stem in extra else '')
+              url = base if f == 'index.html' else base + f
+              e = lambda v: html.escape(v, quote=True)
+              lines = ['<!-- SEO -->']
+              if not dm:
+                  lines.append(f'<meta name="description" content="{e(desc)}">')
+              lines += [f'<meta name="keywords" content="{e(kw)}">', '<meta name="robots" content="index,follow">', f'<link rel="canonical" href="{url}">', '<meta property="og:type" content="website">', f'<meta property="og:site_name" content="{e(site)}">', f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(desc)}">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{img}">', '<meta property="og:locale" content="zh_CN">', '<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:title" content="{e(title)}">', f'<meta name="twitter:description" content="{e(desc)}">', f'<meta name="twitter:image" content="{img}">']
+              block = '\n'.join(lines) + '\n'
+              if tm:
+                  s = s[:tm.end()] + '\n' + block + s[tm.end():]
+              else:
+                  s = re.sub(r'(<head[^>]*>)', r'\1\n' + block, s, count=1, flags=re.I)
+              open(f, 'w', encoding='utf-8').write(s)
+              print('SEO', f, url)
+          urls = ''.join(f"  <url><loc>{base if f=='index.html' else base+f}</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if f=='index.html' else '0.8'}</priority></url>\n" for f in files)
+          open('sitemap.xml','w',encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
+          open('robots.txt','w',encoding='utf-8').write(f'User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n')
+          print('sitemap/robots done', len(files))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "SEO: keywords/OG/canonical/description + sitemap.xml + robots.txt"
+          git push

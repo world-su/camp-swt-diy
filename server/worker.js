@@ -180,7 +180,7 @@ export default {
         const email = String(body.email || '').trim().toLowerCase();
         const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
         if (u) { const r = await sendCode(env, email, 'forgot'); if (!r.ok) return err(req, r.error, 503); }
-        return json(req, { ok: true, message: '如果邮箱已注册，验证码已发送。' });
+        return json(req, { ok: true, message: '如果邮箱已注册，验证码已发送，没收到看垃圾箱。' });
       }
       if (path === '/api/forgot/reset' && req.method === 'POST') {
         const email = String(body.email || '').trim().toLowerCase(), pw = String(body.password || '');

@@ -1,5 +1,5 @@
 // Camp SWT DIY 独立后端（与 SuLink 分开存账号）
-// Cloudflare Worker + D1。环境变量：JWT_SECRET、SENDCLOUD_API_USER、SENDCLOUD_API_KEY、MAIL_FROM
+// Cloudflare Worker + D1。环境变量：JWT_SECRET、AWS_ACCESS_KEY_ID、AWS_SECRET_ACCESS_KEY、SENDCLOUD_API_USER、SENDCLOUD_API_KEY、MAIL_FROM
 const PBKDF2_ITER = 10000; // 免费版 CPU 限制，10000 次约 3.6ms
 const ADMIN_USERS = ['world.su'];
 const enc = new TextEncoder();
@@ -67,13 +67,64 @@ async function authUser(req, env) {
 }
 function publicUser(u) { return u ? { id: u.id, username: u.username, email: u.email, isAdmin: ADMIN_USERS.includes(u.username) } : null; }
 
+// ---------- 发码：Amazon SES（SigV4 签名，ap-southeast-2，域名 worldsu.ccwu.cc）----------
+// 密钥只从环境变量读：AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY（Cloudflare Secret）。
+// SES 失败时回退 SendCloud，旧配置保留可回滚。
+async function sesSha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function sesHmac(keyBytes, text) {
+  const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)));
+}
+async function sesSendEmail(env, to, subject, html, text, fromName) {
+  if (!env.AWS_ACCESS_KEY_ID || !env.AWS_SECRET_ACCESS_KEY) return false;
+  const region = env.AWS_REGION || 'ap-southeast-2';
+  const host = 'email.' + region + '.amazonaws.com';
+  const path = '/v2/email/outbound-emails';
+  const payload = JSON.stringify({
+    FromEmailAddress: fromName + ' <' + (env.SES_MAIL_FROM || 'noreply@worldsu.ccwu.cc') + '>',
+    Destination: { ToAddresses: [to] },
+    Content: { Simple: {
+      Subject: { Data: subject, Charset: 'UTF-8' },
+      Body: { Text: { Data: text, Charset: 'UTF-8' }, Html: { Data: html, Charset: 'UTF-8' } },
+    } },
+  });
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const signedHeaders = 'content-type;host;x-amz-date';
+  const canonicalRequest = ['POST', path, '',
+    'content-type:application/json\nhost:' + host + '\nx-amz-date:' + amzDate + '\n',
+    signedHeaders, await sesSha256Hex(payload)].join('\n');
+  const scope = dateStamp + '/' + region + '/ses/aws4_request';
+  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, await sesSha256Hex(canonicalRequest)].join('\n');
+  let k = await sesHmac(new TextEncoder().encode('AWS4' + env.AWS_SECRET_ACCESS_KEY), dateStamp);
+  k = await sesHmac(k, region); k = await sesHmac(k, 'ses'); k = await sesHmac(k, 'aws4_request');
+  const sig = [...await sesHmac(k, stringToSign)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  try {
+    const res = await fetch('https://' + host + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Amz-Date': amzDate,
+        Authorization: 'AWS4-HMAC-SHA256 Credential=' + env.AWS_ACCESS_KEY_ID + '/' + scope +
+          ', SignedHeaders=' + signedHeaders + ', Signature=' + sig },
+      body: payload,
+    });
+    return res.ok;
+  } catch { return false; }
+}
+
 async function sendCode(env, email, purpose) {
-  if (!env.SENDCLOUD_API_USER || !env.SENDCLOUD_API_KEY || !env.MAIL_FROM)
-    return { ok: false, error: '邮件服务审核中，验证码暂时发不出去，稍后再试。' };
   const code = String(Math.floor(100000 + Math.random() * 900000));
   await env.DB.prepare('INSERT INTO codes(email,purpose,code_hash,expires_at,attempts) VALUES(?,?,?,?,0) ON CONFLICT(email,purpose) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0')
     .bind(email, purpose, await sha256(code), Math.floor(Date.now() / 1000) + 600).run();
-  const form = new URLSearchParams({ apiUser: env.SENDCLOUD_API_USER, apiKey: env.SENDCLOUD_API_KEY, from: env.MAIL_FROM || 'noreply@world-vpn.ccwu.cc', to: email, subject: 'Camp SWT DIY 验证码', html: `<p>您的验证码是 <b>${code}</b>，10 分钟内有效。</p>` }); const r = await fetch('https://api.sendcloud.net/apiv2/mail/send', {
+  const subject = 'Camp&SWT Leader 验证码：' + code;
+  const html = `<p>您的验证码是 <b>${code}</b>，10 分钟内有效。</p>`;
+  const text = '您的验证码是 ' + code + '，10 分钟内有效。';
+  if (await sesSendEmail(env, email, subject, html, text, 'Camp&SWT Leader')) return { ok: true };
+  if (!env.SENDCLOUD_API_USER || !env.SENDCLOUD_API_KEY || !env.MAIL_FROM)
+    return { ok: false, error: '邮件服务审核中，验证码暂时发不出去，稍后再试。' };
+  const form = new URLSearchParams({ apiUser: env.SENDCLOUD_API_USER, apiKey: env.SENDCLOUD_API_KEY, from: env.MAIL_FROM || 'noreply@world-vpn.ccwu.cc', to: email, subject, html }); const r = await fetch('https://api.sendcloud.net/apiv2/mail/send', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form.toString()

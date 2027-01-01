@@ -5,7 +5,7 @@ if(h==='admin'){if(cur!=='account.html'&&cur!=='account')location.replace('accou
 else if(m[h]&&m[h]!==cur)location.replace(m[h]+'#'+h);})();
 
 /* 后端双地址：主域名国内可达，workers.dev 备用；网络失败才切换，HTTP 响应不重试 */
-const API_BASES = ['https://api-camp.world-vpn.ccwu.cc', 'https://camp-swt-api.sulink-su.workers.dev'];
+const API_BASES = ['https://api-camp.world-su.com', 'https://api-camp.world-vpn.ccwu.cc', 'https://camp-swt-api.sulink-su.workers.dev'];
 let preferredApiBase = API_BASES[0];
 const $=id=>document.getElementById(id);
 function langNow(){try{return (window.__campLang&&window.__campLang())||new URLSearchParams(location.search).get('lang')||localStorage.getItem('camp-lang')||(((navigator.languages&&navigator.languages[0])||navigator.language||'zh').toLowerCase().indexOf('zh')===0?'zh':'en')}catch(e){return 'zh'}}
@@ -123,19 +123,25 @@ function markErr(id,bad){$(id).classList.toggle('field-err',!!bad);if(bad)$(id).
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 async function api(path,opts={}){
  const bases=[preferredApiBase,...API_BASES.filter(b=>b!==preferredApiBase)];
- let r=null;
+ let lastErr=null;
  for(const base of bases){
+  let r=null;
   try{
    const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),opts.timeoutMs||10000);
    try{r=await fetch(base+path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opts.body?JSON.stringify(opts.body):undefined,signal:ctl.signal});}
    finally{clearTimeout(timer);}
-   preferredApiBase=base;break; /* 拿到 HTTP 响应（含报错）算连通，不重试备用地址，避免 POST 重复提交 */
-  }catch(e){r=null;/* 网络失败/超时才切下一个地址 */}
+  }catch(e){lastErr=new Error('连不上服务器，检查网络后重试。');continue;/* 网络失败/超时切下一个地址 */}
+  const text=await r.text().catch(()=>'');
+  let d=null;try{d=JSON.parse(text);}catch(e){}
+  if(d&&r.ok&&d.ok!==false){preferredApiBase=base;return d;}
+  if(d&&d.error&&!(r.status===404&&d.error==='接口不存在。')){
+   /* 后端正常返回的业务错误（登录过期/验证码不对/发信失败）直接报，不重试备用地址，避免 POST 重复提交 */
+   preferredApiBase=base;throw new Error(d.error);
+  }
+  /* 非 JSON 响应（如主域名被边缘拦截 403）或旧后端 404：请求没到当前后端，切备用地址重试 */
+  lastErr=new Error(d&&d.error?d.error:('服务器返回异常（'+r.status+'），已切备用线路重试。'));
  }
- if(!r)throw new Error('连不上服务器，检查网络后重试。');
- const d=await r.json().catch(()=>({ok:false,error:'服务器返回异常。'}));
- if(!r.ok||d.ok===false)throw new Error(d.error||'请求失败。');
- return d;
+ throw lastErr||new Error('连不上服务器，检查网络后重试。');
 }
 function renderAuth(){
  $('who').textContent=me?('👋 '+me.username+(me.isAdmin?'（管理员）':'')):'';
@@ -167,8 +173,8 @@ async function doLogin(ev){
 async function sendCode(purpose,ev){
  const email=(purpose==='register'?$('rEmail').value:$('fEmail').value).trim();
  if(!markErr(purpose==='register'?'rEmail':'fEmail',!EMAIL_RE.test(email))){$('authMsg').textContent='邮箱格式不对，检查一下。';return;}
- const done=busy(ev&&ev.target,'发送中…');
- try{await api(purpose==='register'?'/api/register/code':'/api/forgot',{method:'POST',body:{email}});
+ const done=busy(ev&&ev.target,'发送中…');$('authMsg').textContent='正在发送验证码…';
+ try{await api(purpose==='register'?'/api/register/code':'/api/forgot',{method:'POST',body:{email},timeoutMs:30000});
   $('authMsg').textContent='验证码已发送，查邮箱（没收到看垃圾箱）。';
   let n=60;const btn=ev&&ev.target;if(btn){btn.disabled=true;const t=setInterval(()=>{btn.textContent=(--n)+'s 后重发';if(n<=0){clearInterval(t);btn.disabled=false;btn.textContent='发码';}},1000);}}
  catch(e){$('authMsg').textContent=e.message;}finally{if(!ev||!ev.target||ev.target.textContent==='发送中…')done();}
@@ -181,8 +187,8 @@ async function doRegister(ev){
  try{authOk(await api('/api/register',{method:'POST',body:{username:$('rUser').value.trim(),email:$('rEmail').value.trim(),code:$('rCode').value.trim(),password:$('rPw').value}}));}
  catch(e){$('authMsg').textContent=e.message;}finally{done();}}
 async function sendChangePwdCode(ev){
- const done=busy(ev&&ev.target,'发送中…');
- try{const d=await api('/api/change-password/code',{method:'POST',body:{}});$('changePwdMsg').textContent=d.message||'验证码已发送，查绑定邮箱（没收到看垃圾箱）。';
+ const done=busy(ev&&ev.target,'发送中…');$('changePwdMsg').textContent='正在发送验证码到绑定邮箱…';
+ try{const d=await api('/api/change-password/code',{method:'POST',body:{},timeoutMs:30000});$('changePwdMsg').textContent=d.message||'验证码已发送，查绑定邮箱（没收到看垃圾箱）。';
   let n=60;const btn=ev&&ev.target;if(btn){btn.disabled=true;const t=setInterval(()=>{btn.textContent=(--n)+'s 后重发';if(n<=0){clearInterval(t);btn.disabled=false;btn.textContent='发码';}},1000);}}
  catch(e){$('changePwdMsg').textContent=e.message;}finally{if(!ev||!ev.target||ev.target.textContent==='发送中…')done();}
 }

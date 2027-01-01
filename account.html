@@ -36,14 +36,15 @@
 <input id="cOldPw" type="password" placeholder="旧密码" autocomplete="current-password">
 <input id="cNewPw" type="password" placeholder="新密码（至少6位）" autocomplete="new-password">
 <div style="display:flex;gap:8px"><input id="cCode" placeholder="邮箱验证码"><button class="btn" onclick="sendChangePwdCode(event)">发码</button></div>
+<p class="msg" id="changePwdMsg"></p>
 <button class="btn primary" style="width:100%" onclick="doChangePassword(event)">确认修改密码</button>
-<p class="msg" id="changePwdMsg"></p></div></div></section><script>try{var _u=JSON.parse(localStorage.getItem('camp_user')||'null');if(localStorage.getItem('camp_token')&&_u&&_u.username){document.getElementById('authCard').style.display='none';document.getElementById('loggedCard').style.display='';document.getElementById('accountTitle').textContent='我的账号';document.getElementById('loggedMsg').textContent='✅ 欢迎，'+_u.username+'，已登录'+(_u.isAdmin?'（管理员）':'')+'。';document.getElementById('loggedEmail').textContent=_u.email||'';}}catch(e){}</script><section id="adminSection" style="display:none"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
+</div></div></section><script>try{var _u=JSON.parse(localStorage.getItem('camp_user')||'null');if(localStorage.getItem('camp_token')&&_u&&_u.username){document.getElementById('authCard').style.display='none';document.getElementById('loggedCard').style.display='';document.getElementById('accountTitle').textContent='我的账号';document.getElementById('loggedMsg').textContent='✅ 欢迎，'+_u.username+'，已登录'+(_u.isAdmin?'（管理员）':'')+'。';document.getElementById('loggedEmail').textContent=_u.email||'';}}catch(e){}</script><section id="adminSection" style="display:none"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
 <p class="msg" id="adminMsg"></p></section>
 </main>
 <footer><p><b>Camp&SWT Leader</b> · 纯公益免费，不收费、不卖课、不收中介费</p>
 <p>联系：WhatsApp world.su · 邮箱 <a href="mailto:su@world-su.com">su@world-su.com</a></p>
 <p>本站不冒充 sponsor，不承诺下签或 placed；费用与政策以 sponsor / 营地官网为准，投递前请自行核实。</p></footer>
 <button id="toTop" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-<script src="common.js"></script>
+<script src="common.js?v=20270101c"></script>
 <script src="https://l2d.8845.top/loads.js"></script>
 </body></html>

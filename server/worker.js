@@ -1,4 +1,4 @@
-// Camp SWT DIY 独立后端（与 SuLink 分开存账号）
+// Camp&SWT Leader 独立后端（与 SuLink 分开存账号）
 // Cloudflare Worker + D1。环境变量：JWT_SECRET、AWS_ACCESS_KEY_ID、AWS_SECRET_ACCESS_KEY、SENDCLOUD_API_USER、SENDCLOUD_API_KEY、MAIL_FROM
 const PBKDF2_ITER = 10000; // 免费版 CPU 限制，10000 次约 3.6ms
 const ADMIN_USERS = ['world.su'];
@@ -6,9 +6,9 @@ const enc = new TextEncoder();
 
 function corsHeaders(req) {
   const origin = req.headers.get('Origin') || '';
-  const ok = origin === 'https://world-su.com' || origin === 'https://www.world-su.com' || origin === 'https://camp-swt-diy.pages.dev' || /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(origin) || /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const ok = ['https://world-su.com','https://www.world-su.com','https://camp-swt-diy.pages.dev','https://world-su.github.io','http://mirror.world-su.com','https://mirror.world-su.com'].includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   return {
-    'Access-Control-Allow-Origin': ok ? origin : 'https://world-su.github.io',
+    'Access-Control-Allow-Origin': ok ? origin : 'https://world-su.com',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,Authorization',
     'Vary': 'Origin'
@@ -158,10 +158,9 @@ export default {
         if (!/^[A-Za-z0-9_.一-龥]{3,20}$/.test(username)) return err(req, '用户名 3-20 位，字母数字下划线点号。');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(req, '邮箱格式不对。');
         if (pw.length < 6) return err(req, '密码至少 6 位。');
-        if (await env.DB.prepare('SELECT id FROM users WHERE username=? OR email=?').bind(username, email).first()) return err(req, '用户名或邮箱已被注册。');
-        // 管理员首次注册免邮箱验证码（新库无管理员号、发码审核中也能先建号）；账号已存在时上面的查重已拦截，之后走正常规则。普通用户仍须验证码。
-        const adminFirstRegister = ADMIN_USERS.includes(username);
-        if (!adminFirstRegister && !await checkCode(env, email, 'register', body.code)) return err(req, '验证码不对或已过期。');
+        if (await env.DB.prepare('SELECT id FROM users WHERE LOWER(username)=LOWER(?) OR email=?').bind(username, email).first()) return err(req, '用户名或邮箱已被注册。');
+        // 所有人注册都须邮箱验证码（含管理员名，防管理员号被删后被抢注接管）。
+        if (!await checkCode(env, email, 'register', body.code)) return err(req, '验证码不对或已过期。');
         const info = await env.DB.prepare('INSERT INTO users(username,email,password_hash,created_at) VALUES(?,?,?,?)')
           .bind(username, email, await hashPassword(pw), Math.floor(Date.now() / 1000)).run();
         const u = { id: info.meta.last_row_id, username, email };
@@ -189,6 +188,22 @@ export default {
         await env.DB.prepare('UPDATE users SET password_hash=? WHERE email=?').bind(await hashPassword(pw), email).run();
         return json(req, { ok: true });
       }
+      if (path === '/api/change-password/code' && req.method === 'POST') {
+        const u = await authUser(req, env); if (!u) return err(req, '还没登录或登录过期。', 401);
+        if (!u.email) return err(req, '账号还没绑定邮箱。');
+        const r = await sendCode(env, u.email, 'change-password');
+        return r.ok ? json(req, { ok: true, message: '验证码已发送到绑定邮箱，10 分钟内有效，没收到看垃圾箱。' }) : err(req, r.error, 503);
+      }
+      if (path === '/api/change-password' && req.method === 'POST') {
+        const u = await authUser(req, env); if (!u) return err(req, '还没登录或登录过期。', 401);
+        const pw = String(body.newPassword || body.password || '');
+        if (pw.length < 6) return err(req, '新密码至少 6 位。');
+        const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id=?').bind(u.id).first();
+        if (!row || !await verifyPassword(String(body.oldPassword || ''), row.password_hash)) return err(req, '旧密码不对。', 401);
+        if (!await checkCode(env, u.email, 'change-password', body.code)) return err(req, '验证码不对或已过期。');
+        await env.DB.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(await hashPassword(pw), u.id).run();
+        return json(req, { ok: true, message: '密码已修改。' });
+      }
       if (path === '/api/me') {
         const u = await authUser(req, env); if (!u) return err(req, '还没登录或登录过期。', 401);
         return json(req, { ok: true, user: publicUser(u) });
@@ -206,11 +221,11 @@ export default {
         const now = Math.floor(Date.now() / 1000);
         if (body.id) {
           await env.DB.prepare('UPDATE applications SET title=?,kind=?,status=?,note=?,deadline=?,url=?,updated_at=? WHERE id=? AND user_id=?')
-            .bind(body.title || '', body.kind || 'camp', body.status || '准备中', body.note || '', body.deadline || '', /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, body.id, u.id).run();
+            .bind(String(body.title || '').slice(0,200), String(body.kind || 'camp').slice(0,20), String(body.status || '准备中').slice(0,20), String(body.note || '').slice(0,2000), String(body.deadline || '').slice(0,20), /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, body.id, u.id).run();
           return json(req, { ok: true, id: body.id });
         }
         const info = await env.DB.prepare('INSERT INTO applications(user_id,title,kind,status,note,deadline,url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
-          .bind(u.id, body.title || '', body.kind || 'camp', body.status || '准备中', body.note || '', body.deadline || '', /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, now).run();
+          .bind(u.id, String(body.title || '').slice(0,200), String(body.kind || 'camp').slice(0,20), String(body.status || '准备中').slice(0,20), String(body.note || '').slice(0,2000), String(body.deadline || '').slice(0,20), /^https?:\/\//.test(body.url || '') ? String(body.url).slice(0, 500) : '', now, now).run();
         return json(req, { ok: true, id: info.meta.last_row_id });
       }
       if (path === '/api/applications' && req.method === 'DELETE') {
@@ -267,7 +282,7 @@ export default {
           const c = await env.DB.prepare('SELECT status,COUNT(*) c FROM applications GROUP BY status').all();
           return json(req, { ok: true, users: a.c, applications: b.c, byStatus: c.results });
         }
-        if (path === '/api/admin/sponsors' || path === '/api/admin/camps' || path === '/api/admin/changelog') {
+        if (['/api/admin/sponsors','/api/admin/camps','/api/admin/changelog'].includes(path) && req.method === 'POST') {
           const key = path.split('/').pop();
           await env.DB.prepare('INSERT INTO kv(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at')
             .bind(key, JSON.stringify(body.data ?? []), Math.floor(Date.now() / 1000)).run();

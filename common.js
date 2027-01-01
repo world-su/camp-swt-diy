@@ -32,8 +32,8 @@ function heroAuto(){clearInterval(heroTimer);
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  heroTimer=setInterval(()=>{if(!document.hidden)heroGo(heroI+1);},4000);}
 if(heroSlides.length){heroGo(0);heroAuto();}
-addEventListener('scroll',()=>{$('toTop').style.display=scrollY>500?'block':'none';},{passive:true});
-function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+addEventListener('scroll',()=>{const t=$('toTop');if(t)t.style.display=scrollY>500?'block':'none';},{passive:true});
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const DATA_VERIFIED='2026-12-31';
 function sourceLine(item,type){
  const src=item.source||(type==='sponsor'?tt('美国国务院 J-1 目录 + 赞助商官网','US State Dept J-1 directory + sponsor official site'):tt('营地/雇主官网','Camp/employer official site'));
@@ -58,7 +58,7 @@ function renderCamps(){if(!$('campList'))return;
  <p class="sponsor-email" data-no-i18n>📧 ${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'邮箱未公开 · 官网联系/申请'}</p>${sourceLine(c,c.kind)}${c.url?`<p><a href="${esc(c.url)}" target="_blank" rel="noopener">官网招聘页 ↗</a></p>`:''}
  ${c.email?`<a class="btn yellow" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('J-1 '+(c.kind==='camp'?'Camp Counselor':'Summer Work Travel')+' Application — [Your Name]')}&body=${encodeURIComponent(mailTpl(c.name,c.kind).replace(/^Subject:.*\n\n/,''))}">✉️ 一键发送意愿</a>`:`<a class="btn yellow" href="${esc(c.contactUrl||c.url)}" target="_blank" rel="noopener">✉️ 官网联系/申请 ↗</a>`}
  <button class="btn" onclick="contactCamp(${CAMPS.indexOf(c)})">一键联系模板</button>
- <button class="btn" onclick="quickAddCamp(${CAMPS.indexOf(c)})">加入申请</button>${favBtn(c.kind,c.name)}<div id="tpl-${esc(c.name)}"></div></div>`).join(''):'<div class="empty"><h3>没找到符合的营地/岗位</h3><p class="muted">换个州或技能试试，或者清除筛选看全部。</p><button class="btn primary" onclick="clearCampFilters()">清除筛选</button></div>';
+ <button class="btn" onclick="quickAddCamp(${CAMPS.indexOf(c)})">加入申请</button>${favBtn(c.kind,c.name)}<div id="tpl-${CAMPS.indexOf(c)}"></div></div>`).join(''):'<div class="empty"><h3>没找到符合的营地/岗位</h3><p class="muted">换个州或技能试试，或者清除筛选看全部。</p><button class="btn primary" onclick="clearCampFilters()">清除筛选</button></div>';
 }
 function clearCampFilters(){$('q').value='';$('fKind').value='';$('fState').value='';$('fSkill').value='';renderCamps();}
 function clearSponsorFilters(){$('sKind').value='';$('sDiy').value='';renderSponsors();}
@@ -76,7 +76,8 @@ function showTpl(elId,name,kind){
  el.innerHTML=`<pre class="tpl-en" data-no-i18n>${esc(t)}</pre><p class="muted tpl-zh-label">中文版本（仅供核对，复制只复制英文版）</p><pre class="tpl-zh" data-no-i18n>${esc(zh)}</pre><button class="btn" onclick="copyTpl(this)">复制模板</button>
  <a class="btn" href="mailto:?subject=${encodeURIComponent('J-1 Application')}&body=${encodeURIComponent(t)}">邮件打开</a>`;
 }
-function contactCamp(ci){const c=CAMPS[ci];if(c)showTpl('tpl-'+c.name,c.name,c.kind)}
+function contactCamp(ci){const c=CAMPS[ci];if(c)showTpl('tpl-'+ci,c.name,c.kind)}
+function contactSponsor(i){const s=SPONSORS[i];if(s)showTpl('stpl-'+i,s.name,'sponsor')}
 function renderSponsors(){if(!$('sponsorList'))return;
  const k=$('sKind').value,d=$('sDiy').value;
  const list=SPONSORS.filter(s=>(!k||s.kind===k||s.kind==='both')&&(!d||s.diy===d));
@@ -88,7 +89,7 @@ function renderSponsors(){if(!$('sponsorList'))return;
  <p class="sponsor-email" data-no-i18n>📧 ${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:'邮箱未公开 · 官网联系表单'}</p>${sourceLine(s,'sponsor')}
  <div class="actions"><a class="btn primary" href="${esc(s.url)}" target="_blank" rel="noopener">官网申请 ↗</a>
  ${s.email?`<a class="btn yellow" href="mailto:${esc(s.email)}?subject=${encodeURIComponent('J-1 Self-Placement Sponsorship Inquiry — [Your Name]')}&body=${encodeURIComponent(mailTpl(s.name,'sponsor').replace(/^Subject:.*\n\n/,''))}">✉️ 一键发送意愿</a>`:`<a class="btn yellow" href="${esc(s.contactUrl||s.url)}" target="_blank" rel="noopener">✉️ 官网联系表单 ↗</a>`}
- <button class="btn" onclick="showTpl('stpl-${i}','${esc(s.name)}','sponsor')">一键联系</button>
+ <button class="btn" onclick="contactSponsor(${i})">一键联系</button>
  <button class="btn" onclick="quickAddSponsor(${i})">加入申请</button>${favBtn('sponsor',s.name)}</div><div id="stpl-${i}"></div></div>`}).join('')
  :'<div class="empty"><h3>这个组合下没有赞助商</h3><p class="muted">清除筛选看全部 '+SPONSORS.length+' 家。</p><button class="btn primary" onclick="clearSponsorFilters()">清除筛选</button></div>';
 }
@@ -179,6 +180,21 @@ async function doRegister(ev){
  const done=busy(ev&&ev.target,'注册中…');
  try{authOk(await api('/api/register',{method:'POST',body:{username:$('rUser').value.trim(),email:$('rEmail').value.trim(),code:$('rCode').value.trim(),password:$('rPw').value}}));}
  catch(e){$('authMsg').textContent=e.message;}finally{done();}}
+async function sendChangePwdCode(ev){
+ const done=busy(ev&&ev.target,'发送中…');
+ try{const d=await api('/api/change-password/code',{method:'POST',body:{}});$('changePwdMsg').textContent=d.message||'验证码已发送，查绑定邮箱（没收到看垃圾箱）。';
+  let n=60;const btn=ev&&ev.target;if(btn){btn.disabled=true;const t=setInterval(()=>{btn.textContent=(--n)+'s 后重发';if(n<=0){clearInterval(t);btn.disabled=false;btn.textContent='发码';}},1000);}}
+ catch(e){$('changePwdMsg').textContent=e.message;}finally{if(!ev||!ev.target||ev.target.textContent==='发送中…')done();}
+}
+async function doChangePassword(ev){
+ if(!markErr('cOldPw',!$('cOldPw').value)){$('changePwdMsg').textContent='先填旧密码。';return;}
+ if(!markErr('cNewPw',$('cNewPw').value.length<6)){$('changePwdMsg').textContent='新密码至少 6 位。';return;}
+ if(!markErr('cCode',!$('cCode').value.trim())){$('changePwdMsg').textContent='先填邮箱验证码。';return;}
+ const done=busy(ev&&ev.target,'修改中…');
+ try{const d=await api('/api/change-password',{method:'POST',body:{oldPassword:$('cOldPw').value,newPassword:$('cNewPw').value,code:$('cCode').value.trim()}});
+  $('cOldPw').value='';$('cNewPw').value='';$('cCode').value='';$('changePwdMsg').textContent=d.message||'密码已修改。';}
+ catch(e){$('changePwdMsg').textContent=e.message;}finally{done();}
+}
 async function doForgot(ev){
  if(!markErr('fEmail',!EMAIL_RE.test($('fEmail').value.trim()))){$('authMsg').textContent='邮箱格式不对，检查一下。';return;}
  if(!markErr('fCode',!$('fCode').value.trim())){$('authMsg').textContent='先填邮箱验证码。';return;}

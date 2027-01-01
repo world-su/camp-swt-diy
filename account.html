@@ -6,7 +6,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://world-su.com/account.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Camp &amp; SWT DIY">
+<meta property="og:site_name" content="Camp&amp;SWT Leader">
 <meta property="og:title" content="登录注册 · Camp&amp;SWT Leader">
 <meta property="og:description" content="J-1 Camp Counselor + SWT DIY，纯公益免费：找营地/岗位、赞助商DIY分类、智能匹配、申请管理。">
 <meta property="og:url" content="https://world-su.com/account.html">
@@ -31,7 +31,13 @@
 <div id="tab-forgot" style="display:none"><input id="fEmail" placeholder="注册邮箱">
 <div style="display:flex;gap:8px"><input id="fCode" placeholder="邮箱验证码"><button class="btn" onclick="sendCode('forgot',event)">发码</button></div>
 <input id="fPw" type="password" placeholder="新密码"><button class="btn primary" style="width:100%" onclick="doForgot(event)">重置密码</button></div>
-<p class="msg" id="authMsg"></p></div><div class="card" id="loggedCard" style="display:none;max-width:520px"><h3>我的账号</h3><p class="msg" id="loggedMsg"></p><p class="muted" id="loggedEmail"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="location.href='index.html'">去首页</button><button class="btn" onclick="location.href='applications.html'">我的申请</button><button class="btn" onclick="doLogout()">退出登录</button></div></div></section><script>try{var _u=JSON.parse(localStorage.getItem('camp_user')||'null');if(localStorage.getItem('camp_token')&&_u&&_u.username){document.getElementById('authCard').style.display='none';document.getElementById('loggedCard').style.display='';document.getElementById('accountTitle').textContent='我的账号';document.getElementById('loggedMsg').textContent='✅ 欢迎，'+_u.username+'，已登录'+(_u.isAdmin?'（管理员）':'')+'。';document.getElementById('loggedEmail').textContent=_u.email||'';}}catch(e){}</script><section id="adminSection" style="display:none"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
+<p class="msg" id="authMsg"></p></div><div class="card" id="loggedCard" style="display:none;max-width:520px"><h3>我的账号</h3><p class="msg" id="loggedMsg"></p><p class="muted" id="loggedEmail"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="location.href='index.html'">去首页</button><button class="btn" onclick="location.href='applications.html'">我的申请</button><button class="btn" onclick="doLogout()">退出登录</button></div>
+<div style="margin-top:16px"><h3>修改密码</h3><p class="muted">旧密码 + 绑定邮箱验证码，两样都要。</p>
+<input id="cOldPw" type="password" placeholder="旧密码" autocomplete="current-password">
+<input id="cNewPw" type="password" placeholder="新密码（至少6位）" autocomplete="new-password">
+<div style="display:flex;gap:8px"><input id="cCode" placeholder="邮箱验证码"><button class="btn" onclick="sendChangePwdCode(event)">发码</button></div>
+<button class="btn primary" style="width:100%" onclick="doChangePassword(event)">确认修改密码</button>
+<p class="msg" id="changePwdMsg"></p></div></div></section><script>try{var _u=JSON.parse(localStorage.getItem('camp_user')||'null');if(localStorage.getItem('camp_token')&&_u&&_u.username){document.getElementById('authCard').style.display='none';document.getElementById('loggedCard').style.display='';document.getElementById('accountTitle').textContent='我的账号';document.getElementById('loggedMsg').textContent='✅ 欢迎，'+_u.username+'，已登录'+(_u.isAdmin?'（管理员）':'')+'。';document.getElementById('loggedEmail').textContent=_u.email||'';}}catch(e){}</script><section id="adminSection" style="display:none"><h2>管理员面板</h2><div id="adminOut">加载中…</div>
 <p class="msg" id="adminMsg"></p></section>
 </main>
 <footer><p><b>Camp&SWT Leader</b> · 纯公益免费，不收费、不卖课、不收中介费</p>

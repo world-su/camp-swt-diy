@@ -6,7 +6,7 @@ const enc = new TextEncoder();
 
 function corsHeaders(req) {
   const origin = req.headers.get('Origin') || '';
-  const ok = origin === 'https://camp-swt-diy.pages.dev' || /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(origin) || /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const ok = origin === 'https://world-su.com' || origin === 'https://www.world-su.com' || origin === 'https://camp-swt-diy.pages.dev' || /^https:\/\/[a-z0-9-]+\.pages\.dev$/.test(origin) || /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   return {
     'Access-Control-Allow-Origin': ok ? origin : 'https://world-su.github.io',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',

@@ -12,7 +12,7 @@ jobs:
           python3 - <<'PY'
           import os, re, glob, html
           repo = os.environ.get('GITHUB_REPOSITORY','world-su/sulink').split('/')[-1]
-          base = f'https://world-su.github.io/{repo}/'
+          base = 'https://world-su.com/'
           if repo == 'camp-swt-diy':
               site = 'Camp & SWT DIY'
               sdesc = 'Camp & SWT DIY平台：美国夏令营营地与Summer Work Travel岗位搜索、匹配、申请指南与实用工具。'

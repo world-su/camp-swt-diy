@@ -580,3 +580,5 @@ html[data-theme="dark"]{--glass:rgba(24,34,28,.55);--glass-b:rgba(255,255,255,.1
 #nav,.sb-brand{transition:transform .5s var(--spring)}
 @media(max-width:1023px){header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.card,.panel,.stat,.btn,button{transition:none}}
+
+footer .foot-projects{color:#5b6b5f;font-size:13px}footer .foot-projects a{color:inherit;text-decoration:underline;text-underline-offset:3px}html[data-theme="dark"] footer .foot-projects{color:#a9bcae}

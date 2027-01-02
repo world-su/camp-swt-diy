@@ -1079,7 +1079,11 @@ if($('mapList')){
  function render(){var en=window.__campLang&&window.__campLang()==='en';
   p.textContent=en?'Account data is stored separately · Information follows official sources':'账号资料独立保存 · 资料以官方来源为准';}
  render();f.appendChild(p);
- var lb=document.getElementById('langBtn');if(lb)lb.addEventListener('click',function(){setTimeout(render,60);});
+ var mp=document.createElement('p');mp.className='foot-projects';mp.setAttribute('data-no-i18n','');
+ function renderMp(){var en=window.__campLang&&window.__campLang()==='en';
+  mp.innerHTML=(en?'More projects':'更多项目')+'：<a href="https://vpn.world-su.com/" rel="noopener">'+(en?'SuLink':'SuLink 速连')+'</a> · <a href="https://ip.world-su.com/" rel="noopener">'+(en?'SuIP Mirror':'IP镜')+'</a> · <a href="https://flash.world-su.com/" rel="noopener">'+(en?'SuTemp':'邮闪')+'</a> · <a href="https://tools.world-su.com/" rel="noopener">'+(en?'ToolIsland':'工具岛')+'</a>';}
+ renderMp();f.appendChild(mp);
+ var lb=document.getElementById('langBtn');if(lb)lb.addEventListener('click',function(){setTimeout(render,60);setTimeout(renderMp,60);});
 })();
 
 /* 站名中英：营地与暑期工作领航者 / Camp&SWT Leader
